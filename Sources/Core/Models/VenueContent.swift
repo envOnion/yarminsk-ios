@@ -116,10 +116,7 @@ public struct MenuVariant: Decodable, Identifiable {
     public let size: String
     public let priceKopecks: Int
 
-    public var formattedPrice: String {
-        let fraction = priceKopecks % 100
-        return String(priceKopecks / 100) + (fraction == 0 ? "" : String(format: ",%02d", fraction)) + " BYN"
-    }
+    public var formattedPrice: String { BYN.format(priceKopecks) }
 
     var spokenPrice: String {
         let number = NSDecimalNumber(value: priceKopecks).dividing(by: 100)
@@ -128,6 +125,13 @@ public struct MenuVariant: Decodable, Identifiable {
         formatter.numberStyle = .currencyPlural
         formatter.currencyCode = "BYN"
         return formatter.string(from: number) ?? formattedPrice
+    }
+}
+
+enum BYN {
+    static func format(_ kopecks: Int) -> String {
+        let fraction = kopecks % 100
+        return String(kopecks / 100) + (fraction == 0 ? "" : String(format: ",%02d", fraction)) + " BYN"
     }
 }
 

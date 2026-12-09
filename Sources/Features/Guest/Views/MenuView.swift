@@ -32,6 +32,13 @@ public struct MenuView: View {
 
 struct MenuBrowser: View {
     let menu: VenueMenu
+    @StateObject private var selection: MenuSelection
+
+    init(menu: VenueMenu) {
+        self.menu = menu
+        _selection = StateObject(wrappedValue: MenuSelection(menu: menu))
+    }
+
     @State private var service: MenuService = .main
     @State private var categoryID: String?
     @State private var query = ""
@@ -60,7 +67,7 @@ struct MenuBrowser: View {
                         .font(.footnote).foregroundColor(.guestMuted)
                     if categories.isEmpty { emptyResults }
                     ForEach(categories) { category in
-                        MenuGroupView(category: category)
+                        MenuGroupView(category: category, selection: selection)
                     }
                     Text("Наличие блюд и состав уточняйте у хостеса.")
                         .font(.footnote).foregroundColor(.guestMuted)
@@ -72,10 +79,15 @@ struct MenuBrowser: View {
         }
         .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !editing { SelectionBar(selection: selection) }
+        }
+        .onChange(of: selection.count) { _ in editing = false }
         .navigationDestination(for: String.self) { id in
             if let group = menu.categories.first(where: { $0.items.contains { $0.id == id } }),
                let item = group.items.first(where: { $0.id == id }) {
-                DishView(item: item, category: group)
+                DishView(item: item, category: group, selection: selection)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { SelectionBar(selection: selection) }
             }
         }
     }
@@ -217,6 +229,7 @@ struct MenuBrowser: View {
 
 struct MenuGroupView: View {
     let category: MenuCategory
+    let selection: MenuSelection
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -226,11 +239,7 @@ struct MenuGroupView: View {
             }
             Divider().overlay(Color.guestLine)
             ForEach(category.items) { item in
-                NavigationLink(value: item.id) {
-                    DishRow(item: item)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("menu.item." + item.id)
+                DishRow(item: item, selection: selection)
                 Divider().overlay(Color.guestLine)
             }
         }
@@ -239,68 +248,54 @@ struct MenuGroupView: View {
 
 struct DishRow: View {
     let item: MenuItem
+    let selection: MenuSelection
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(item.name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.footnote).foregroundColor(.guestMuted)
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 6) {
+            NavigationLink(value: item.id) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(item.name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.guestMuted)
+                            .accessibilityHidden(true)
+                    }
+                    if !item.description.isEmpty {
+                        Text(item.description).font(.subheadline).foregroundColor(.guestDescription)
+                    }
+                }
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Открыть карточку")
             }
-            if !item.description.isEmpty {
-                Text(item.description).font(.subheadline).foregroundColor(.guestDescription)
-            }
-            VariantList(item: item)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("menu.item." + item.id)
+            VariantList(item: item, selection: selection)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         .foregroundColor(.guestText)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Открыть карточку")
     }
 }
 
 private struct VariantList: View {
     let item: MenuItem
+    let selection: MenuSelection
 
     var body: some View {
         ForEach(item.variants) { variant in
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    size(variant).fixedSize()
-                    Spacer(minLength: 0)
-                    price(variant).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    size(variant)
-                    price(variant)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel([variant.size, variant.spokenPrice].filter { !$0.isEmpty }.joined(separator: ", "))
+            SelectablePortion(item: item, variant: variant, selection: selection)
         }
-    }
-
-    @ViewBuilder private func size(_ variant: MenuVariant) -> some View {
-        if !variant.size.isEmpty {
-            Text(variant.size).font(.body).foregroundColor(.guestMuted)
-        }
-    }
-
-    private func price(_ variant: MenuVariant) -> some View {
-        Text(variant.formattedPrice).font(.headline.monospacedDigit()).foregroundColor(.guestText)
     }
 }
 
 struct DishView: View {
     let item: MenuItem
     let category: MenuCategory
+    let selection: MenuSelection
 
     var body: some View {
         ScrollView {
-            DishContent(item: item, category: category)
+            DishContent(item: item, category: category, selection: selection)
         }
         .background(Color.guestBackground)
         .navigationTitle(category.title)
@@ -312,6 +307,7 @@ struct DishView: View {
 struct DishContent: View {
     let item: MenuItem
     let category: MenuCategory
+    let selection: MenuSelection
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -320,7 +316,7 @@ struct DishContent: View {
                 Label(hours, systemImage: "clock").foregroundColor(.guestMuted)
             }
             VStack(alignment: .leading, spacing: 12) {
-                VariantList(item: item)
+                VariantList(item: item, selection: selection)
             }
             .padding(18).guestPanel(.guestRaised)
             if item.variants.allSatisfy({ $0.size.isEmpty }) {
