@@ -15,6 +15,25 @@ final class MenuSelectionTests: XCTestCase {
         super.tearDown()
     }
 
+    func testGuestCatalogSharesChangesAndHandlesUnavailableMenu() throws {
+        let menu = try VenueMenu.load()
+        let catalog = GuestCatalog(menu: menu, file: file)
+        let home = try XCTUnwrap(catalog.selection)
+        let browser = try XCTUnwrap(catalog.selection)
+        let variant = try XCTUnwrap(menu.categories.first?.items.first?.variants.first)
+        browser.setQuantity(2, for: variant.id)
+        XCTAssertEqual(home.count, 2)
+        XCTAssertEqual(home.totalKopecks, 2 * variant.priceKopecks)
+        home.clear()
+        XCTAssertTrue(browser.entries.isEmpty)
+        home.undoRemoval()
+        XCTAssertEqual(browser.quantity(for: variant.id), 2)
+        let unavailable = GuestCatalog(menu: nil, file: file)
+        XCTAssertNil(unavailable.menu)
+        XCTAssertNil(unavailable.selection)
+        XCTAssertEqual(GuestCatalog(menu: menu, file: file).selection?.count, 2)
+    }
+
     func testRealMenuKeepsDifferentSizesAndRestoresWithoutAnAccount() throws {
         let menu = try VenueMenu.load()
         let tea = try XCTUnwrap(menu.categories.flatMap(\.items).first { $0.name == "Золото Индии" })

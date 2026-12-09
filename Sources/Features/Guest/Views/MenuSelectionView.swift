@@ -79,57 +79,73 @@ private struct QuantityButtons: View {
         }
         .font(.headline)
         .buttonStyle(.plain)
-        .foregroundColor(.guestText)
-        .guestPanel(quantity == 0 ? .guestSurface : .guestActive, border: .guestOutline, radius: 10)
+        .foregroundColor(quantity == 0 ? .guestAccent : .white)
+        .guestPanel(quantity == 0 ? .guestRaised : .guestActive, border: .guestOutline, radius: 16)
     }
 }
 
 struct SelectionBar: View {
     @ObservedObject var selection: MenuSelection
+    var onHome = false
     @State private var showingList = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var hasContent: Bool { !selection.entries.isEmpty || selection.canUndo || selection.notice != nil }
 
     var body: some View {
+        // Keep the presentation host alive when the last portion is removed inside the sheet.
         VStack(spacing: 6) {
-            SelectionFeedback(selection: selection)
-            Button { showingList = true } label: {
-                ViewThatFits(in: .horizontal) {
+            if !showingList { SelectionFeedback(selection: selection) }
+            if !selection.entries.isEmpty {
+                Button { showingList = true } label: {
                     HStack(spacing: 10) {
-                        title.fixedSize()
-                        Spacer(minLength: 0)
-                        amount.fixedSize()
+                        if typeSize.isAccessibilitySize && !onHome {
+                            Image(systemName: "list.bullet")
+                            Text(String(selection.count))
+                            Spacer()
+                        } else {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 8) {
+                                    title.fixedSize()
+                                    Spacer(minLength: 0)
+                                    amount.fixedSize()
+                                }
+                                VStack(alignment: .leading, spacing: 4) {
+                                    title
+                                    amount
+                                }
+                            }
+                        }
+                        Image(systemName: "chevron.right").font(.footnote)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        title
-                        amount
-                    }
+                    .font(.headline).foregroundColor(.guestText)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                    .guestPanel(onHome ? .guestSurface : .guestActive, border: .guestOutline, radius: 15)
+                    .contentShape(Rectangle())
                 }
-                .font(.headline).foregroundColor(.guestText)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .guestPanel(selection.entries.isEmpty ? .guestSurface : .guestActive, border: .guestOutline)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Мой выбор, порций " + String(selection.count))
+                .accessibilityValue("Предварительная сумма " + BYN.format(selection.totalKopecks))
+                .accessibilityHint("Открыть список, чтобы показать сотруднику")
+                .accessibilityIdentifier("choice.open")
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Открыть список, чтобы показать сотруднику")
-            .accessibilityIdentifier("choice.open")
         }
+        .padding(.top, onHome && hasContent ? 10 : 0)
         .frame(maxWidth: 668)
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, onHome ? 0 : 16)
+        .padding(.vertical, !onHome && hasContent ? 8 : 0)
         .frame(maxWidth: .infinity)
         .background(Color.guestBackground)
-        .sheet(isPresented: $showingList) {
-            SelectionSheet(selection: selection)
-        }
+        .sheet(isPresented: $showingList) { SelectionSheet(selection: selection) }
     }
 
     private var title: some View {
         Label(selection.count == 0 ? "Мой выбор" : "Мой выбор · \(selection.count)", systemImage: "list.bullet")
     }
 
-    @ViewBuilder private var amount: some View {
-        if !selection.entries.isEmpty {
-            Text("≈ " + BYN.format(selection.totalKopecks)).monospacedDigit()
-                .accessibilityLabel("Предварительная сумма " + BYN.format(selection.totalKopecks))
-        }
+    private var amount: some View {
+        Text("≈ " + BYN.format(selection.totalKopecks)).monospacedDigit()
     }
 }
 
@@ -183,7 +199,7 @@ struct SelectionList: View {
                     Text("Нажмите «+» рядом с нужной порцией в меню. Здесь появятся блюда и предварительная сумма.")
                         .foregroundColor(.guestDescription)
                 } else {
-                    Text("Покажите список сотруднику, чтобы сделать заказ. Итоговую сумму уточните у него.")
+                    Text("Покажите список официанту. Приложение не отправляет заказ.")
                         .foregroundColor(.guestDescription)
                     Divider().overlay(Color.guestLine)
                     ForEach(selection.entries) { entry in
@@ -194,7 +210,7 @@ struct SelectionList: View {
                         Text("В сумму входят только порции из текущего меню.").foregroundColor(.guestAccent)
                     }
                     Button { confirmingClear = true } label: {
-                        Label("Очистить список", systemImage: "trash").frame(minHeight: 44)
+                        Label("Очистить список", systemImage: "trash").frame(minHeight: 44).foregroundColor(.guestMuted)
                     }
                     .buttonStyle(.plain)
                     .foregroundColor(.guestAccent)
@@ -223,11 +239,12 @@ struct SelectionList: View {
             SelectionFeedback(selection: selection)
             if !selection.entries.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Предварительная сумма").font(.subheadline).foregroundColor(.guestAccent)
+                    Text("Предварительная сумма").font(.subheadline).foregroundColor(.guestDescription)
                     Text(BYN.format(selection.totalKopecks)).font(.title.bold().monospacedDigit())
                         .accessibilityIdentifier("choice.total")
+                    Text("Скидку и итог уточните у официанта.").font(.footnote).foregroundColor(.guestMuted)
                 }
-                .padding(16).frame(maxWidth: .infinity, alignment: .leading).guestPanel(.guestRaised)
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading).yarPassSurface()
             }
         }
     }

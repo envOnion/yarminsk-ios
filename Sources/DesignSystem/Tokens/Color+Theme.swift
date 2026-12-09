@@ -8,17 +8,17 @@ public extension Color {
     static let yarSubject10 = Color(red: 230/255, green: 230/255, blue: 230/255)
     static let yarSubject20 = Color(red: 200/255, green: 204/255, blue: 204/255)
     static let yarSubject30 = Color(red: 171/255, green: 171/255, blue: 171/255)
-    static let yarSubject40 = Color(red: 150/255, green: 153/255, blue: 153/255)
-    static let yarSubject50 = Color(red: 135/255, green: 135/255, blue: 135/255)
+    static let yarSubject40 = Color.guestMuted
+    static let yarSubject50 = Color.guestMuted
     static let yarSubject60 = Color(red: 102/255, green: 102/255, blue: 102/255)
-    static let yarSubject80 = Color(red: 46/255, green: 51/255, blue: 50/255)
-    static let yarSubject90 = Color(red: 20/255, green: 26/255, blue: 25/255)
-    static let yarSubject95 = Color(red: 16/255, green: 16/255, blue: 16/255)
+    static let yarSubject80 = Color.guestRaised
+    static let yarSubject90 = Color.guestSurface
+    static let yarSubject95 = Color.guestBackground
     static let yarSubject100 = Color(red: 0.0, green: 0.0, blue: 0.0)
 
     // Brand accent colors
-    static let yarSecondary = Color(red: 49/255, green: 127/255, blue: 83/255)
-    static let yarError = Color(red: 216/255, green: 26/255, blue: 26/255)
+    static let yarSecondary = Color.guestAccent
+    static let yarError = Color(red: 1, green: 0.53, blue: 0.52)
     static let yarSuccess = Color(red: 5/255, green: 232/255, blue: 118/255)
     static let yarWarning = Color(red: 248/255, green: 223/255, blue: 0/255)
 }
@@ -72,18 +72,20 @@ public extension LinearGradient {
     )
 }
 
-// Guest surfaces follow the Minsk QR menu. Account and loyalty colors stay independent.
+// Shared graphite surfaces. Keep the loyalty tier gradients independent.
 extension Color {
-    static let guestBackground = guestRGB(0x131715)
-    static let guestSurface = guestRGB(0x19211C)
-    static let guestRaised = guestRGB(0x202722)
-    static let guestText = guestRGB(0xF4F3ED)
-    static let guestDescription = guestRGB(0xBDC5BE)
-    static let guestMuted = guestRGB(0xAEB7B0)
-    static let guestAccent = guestRGB(0xB5D1BD)
-    static let guestActive = guestRGB(0x244B35)
-    static let guestOutline = guestRGB(0x729A80)
-    static let guestLine = guestRGB(0x343C36)
+    static let guestBackground = guestRGB(0x101113)
+    static let guestSurface = guestRGB(0x1C1E21)
+    static let guestRaised = guestRGB(0x26292D)
+    static let guestText = guestRGB(0xF7F6F1)
+    static let guestDescription = guestRGB(0xD0D2D5)
+    static let guestMuted = guestRGB(0xB9BBBF)
+    static let guestAccent = guestRGB(0x74D1A5)
+    static let guestActive = guestRGB(0x096544)
+    static let guestOutline = guestRGB(0x83A595)
+    static let guestLine = guestRGB(0x3B3D40)
+
+    static let passGreen = guestRGB(0x153D31)
 
     private static func guestRGB(_ rgb: UInt32) -> Color {
         Color(.sRGB, red: Double(rgb >> 16) / 255,
@@ -93,6 +95,22 @@ extension Color {
 }
 
 extension View {
+    func yarInputSurface(focused: Bool, invalid: Bool) -> some View {
+        let border: Color = invalid ? .yarError : (focused ? .guestAccent : .guestOutline)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return padding(.horizontal, 14).padding(.vertical, 4)
+            .background(Color.guestSurface, in: shape)
+            .overlay(shape.strokeBorder(border, lineWidth: focused || invalid ? 2 : 1).allowsHitTesting(false))
+    }
+
+    func yarPassSurface() -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return background(LinearGradient(colors: [.passGreen, .guestSurface],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color.guestOutline.opacity(0.75)).allowsHitTesting(false))
+    }
+
     func guestPanel(_ fill: Color, border: Color = .guestLine, radius: CGFloat = 12) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return background(fill, in: shape)

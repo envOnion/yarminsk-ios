@@ -76,7 +76,7 @@ public struct SignUpView: View {
                         .padding(.top, 16)
 
                         // Primary Register Button
-                        PrimaryButton("ЗАРЕГИСТРИРОВАТЬСЯ", isLoading: viewModel.isLoading) {
+                        PrimaryButton("Зарегистрироваться", isLoading: viewModel.isLoading) {
                             Task {
                                 if await viewModel.signUpWithEmail() { handleAuthResult() }
                             }
@@ -115,22 +115,25 @@ public struct SignUpView: View {
                         }
 
                         // Link back to Sign In
-                        HStack(spacing: 6) {
-                            Text("УЖЕ ЕСТЬ АККАУНТ?")
+                        VStack(spacing: 0) {
+                            Text("Уже есть аккаунт?")
                                 .font(.yarBodyXSRegular)
                                 .foregroundColor(.yarSubject40)
 
                             Button(action: {
                                 router.navigate(to: .signIn)
                             }) {
-                                Text("ВОЙТИ")
-                                    .font(.yarBodyXSBold)
+                                Text("Войти")
+                                    .font(.callout.weight(.semibold))
+                                    .frame(minHeight: 44)
                                     .foregroundColor(.yarSecondary)
                             }
                             .buttonStyle(.plain)
                         }
                         .padding(.top, 12)
                     }
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, 24)
                     .padding(.top, 16)
                     .padding(.bottom, 32)
@@ -144,38 +147,17 @@ public struct SignUpView: View {
     // MARK: - Header
 
     private var headerView: some View {
-        HStack {
-            Button(action: {
-                handleBack()
-            }) {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .bold))
-                    Text("НАЗАД")
-                        .font(.yarBodySMedium)
-                }
-                .foregroundColor(.yarSubject00)
-                .padding(.vertical, 12)
-                .padding(.trailing, 16)
+        HStack(spacing: 12) {
+            Button(action: handleBack) {
+                Image(systemName: "chevron.left").font(.headline)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-
+            .accessibilityLabel("Назад")
+            Text("Регистрация").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Spacer()
-
-            Text("РЕГИСТРАЦИЯ")
-                .font(.yarHeadline4)
-                .foregroundColor(.yarSubject00)
-                .tracking(2.0)
-
-            Spacer()
-
-            // Balance placeholder for center alignment
-            Color.clear
-                .frame(width: 70, height: 20)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
+        .foregroundColor(.guestText)
+        .padding(.horizontal, 12).padding(.vertical, 8)
     }
 
     // MARK: - Divider
@@ -209,7 +191,6 @@ public struct SignUpView: View {
             Text(message)
                 .font(.yarBodySRegular)
                 .foregroundColor(.yarSubject00)
-                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
@@ -220,8 +201,9 @@ public struct SignUpView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.yarSubject40)
-                    .padding(4)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
+            .accessibilityLabel("Закрыть сообщение")
             .buttonStyle(.plain)
         }
         .padding(14)

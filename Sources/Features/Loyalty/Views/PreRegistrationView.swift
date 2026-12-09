@@ -31,12 +31,12 @@ public struct PreRegistrationView: View {
             VStack(alignment: .leading, spacing: 28) {
                 // Header section
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("ЗАПОЛНИТЕ ИНФОРМАЦИЮ")
+                    Text("Оформление карты")
                         .font(.yarHeadline3)
                         .foregroundColor(.yarSubject00)
                         .tracking(1.0)
 
-                    Text("Для получения персональной клубной карты лояльности")
+                    Text("Укажите имя и телефон для карты лояльности.")
                         .font(.yarBodySRegular)
                         .foregroundColor(.yarSubject40)
                 }

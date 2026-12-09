@@ -46,7 +46,7 @@ public struct AccountDeletionView: View {
                                 .font(.yarBodySBold)
                             Spacer()
                         }
-                        .padding(18).background(Color.yarError).foregroundColor(.white).cornerRadius(12)
+                        .padding(18).background(Color.yarError).foregroundColor(.guestBackground).cornerRadius(12)
                     }
                     .disabled(viewModel.isDeleting || (viewModel.provider == .password && password.isEmpty))
                 }

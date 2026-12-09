@@ -37,6 +37,8 @@ public struct HomeView: View {
                 }
             }
 
+            .accessibilityHidden(isDrawerOpen)
+
             // Slide-over drawer navigation overlay
             HomeDrawer(
                 isOpen: $isDrawerOpen,

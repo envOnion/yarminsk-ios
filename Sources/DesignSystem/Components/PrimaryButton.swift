@@ -35,15 +35,17 @@ public struct PrimaryButton: View {
                         .scaleEffect(0.9)
                 }
 
-                Text(title.uppercased())
-                    .font(.yarBodySBold)
+                Text(title)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundColor(.yarSubject00)
-                    .tracking(1.0)
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(height: 54)
+            .padding(.vertical, 12)
+            .frame(minHeight: 54)
             .padding(.horizontal, isFullWidth ? 16 : 28)
-            .background(LinearGradient.yarPrimaryGradient)
+            .background(Color.guestActive)
             .cornerRadius(isPill ? 27 : cornerRadius)
             .opacity(isEnabled && !isLoading ? 1.0 : 0.45)
         }

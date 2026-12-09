@@ -1,6 +1,17 @@
 import Combine
 import Foundation
 
+/// One selection per tab container. Both entry points observe the same in-memory list.
+final class GuestCatalog: ObservableObject {
+    let menu: VenueMenu?
+    let selection: MenuSelection?
+
+    init(menu: VenueMenu? = try? VenueMenu.load(), file: URL? = MenuSelection.localFile) {
+        self.menu = menu
+        selection = menu.map { MenuSelection(menu: $0, file: file) }
+    }
+}
+
 /// A guest's local list. Saved labels help identify removed portions, but never set the bill.
 final class MenuSelection: ObservableObject {
     static let maximumQuantity = 999

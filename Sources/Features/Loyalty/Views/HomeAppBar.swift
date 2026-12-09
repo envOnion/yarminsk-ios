@@ -16,12 +16,12 @@ public struct HomeAppBar: View {
     public var body: some View {
         HStack(alignment: .center) {
             // Left: User Avatar Circle
-            avatarView
+            avatarView.accessibilityHidden(true)
 
             Spacer()
 
             // Center: Sanitized Logo Emblem
-            YarLogoEmblem(height: 26)
+            Text("Моя карта").font(.headline).foregroundColor(.guestText).accessibilityAddTraits(.isHeader)
 
             Spacer()
 
@@ -30,11 +30,11 @@ public struct HomeAppBar: View {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundColor(.yarSubject00)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Меню")
+            .accessibilityLabel("Меню профиля")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)

@@ -1,7 +1,10 @@
 import Foundation
 
 public enum VenueDetails {
-    public static let address = "Минск, ул. Володарского, 18"
+    public static let city = "Минск"
+    public static let street = "Володарского, 18"
+    public static let hours = "Бар открыт 24/7"
+    public static let address = city + ", ул. " + street
     public static let phone = "+375 29 145-55-31"
     public static let phoneURL = URL(string: "tel:+375291455531")!
     // Building coordinates verified against the address in Yandex Maps.

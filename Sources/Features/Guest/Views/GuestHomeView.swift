@@ -4,14 +4,14 @@ public struct GuestHomeView: View {
     public let onMenu: () -> Void
     public let onContacts: () -> Void
     public let onLoyalty: () -> Void
+    let cardHint: String
+    let selection: MenuSelection?
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                GuestHomeContent(onMenu: onMenu, onContacts: onContacts, onLoyalty: onLoyalty)
-            }
-            .background(Color.guestBackground)
-            .toolbar(.hidden, for: .navigationBar)
+            GuestHomeContent(onMenu: onMenu, onContacts: onContacts, onLoyalty: onLoyalty,
+                             cardHint: cardHint, selection: selection)
+                .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -20,120 +20,132 @@ struct GuestHomeContent: View {
     let onMenu: () -> Void
     let onContacts: () -> Void
     let onLoyalty: () -> Void
+    let cardHint: String
+    let selection: MenuSelection?
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var document: PolicyDocument?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            YarLogoEmblem(height: 40)
+        GeometryReader { viewport in
+            // The tab bar and safe areas are already outside the available height.
+            let room = min(1, max(0, (viewport.size.height - 480) / 320))
+            ScrollView {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 14).frame(maxHeight: 18 + 46 * room)
+                    YarLogoEmblem(height: 38 + 12 * room)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Яр Минск")
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 16).frame(maxHeight: 22 + 24 * room)
+                    card(minHeight: 100 + 58 * room)
+                    menu.padding(.top, 12)
+                    if let selection {
+                        SelectionBar(selection: selection, onHome: true)
+                    }
+                    Spacer(minLength: 16).frame(maxHeight: 20 + 30 * room)
+                    contacts(rowHeight: 52 + 12 * room)
+                    Spacer(minLength: 8)
+                    PolicyMenu().accessibilityIdentifier("guest.documents").padding(.bottom, 4 + 8 * room)
+                }
+                .padding(.horizontal, viewport.size.width < 350 ? 16 : 20)
+                .frame(maxWidth: 600, minHeight: viewport.size.height)
                 .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Яр Минск")
-                .accessibilityAddTraits(.isHeader)
-
-            if typeSize >= .xxLarge {
-                VStack(spacing: 12) { shortcuts(stacked: true) }
-            } else {
-                HStack(spacing: 12) { shortcuts(stacked: false) }
-                    .fixedSize(horizontal: false, vertical: true)
             }
-
-            VStack(spacing: 0) {
-                Link(destination: VenueDetails.routeURL) {
-                    row("Маршрут", VenueDetails.address.replacingOccurrences(of: ", ", with: ",\u{00a0}"),
-                        "location", "arrow.up.right")
-                }
-                Divider().overlay(Color.guestLine).padding(.horizontal, 16)
-                Link(destination: VenueDetails.phoneURL) {
-                    row("Позвонить", VenueDetails.phone, "phone", "arrow.up.right")
-                }
-                Divider().overlay(Color.guestLine).padding(.horizontal, 16)
-                Button(action: onContacts) {
-                    Text("Как нас найти").font(.callout.weight(.medium))
-                        .foregroundColor(.guestAccent).frame(maxWidth: .infinity, minHeight: 48)
-                        .contentShape(Rectangle())
-                }
-            }
-            .guestPanel(.guestSurface)
-
-            documents.frame(maxWidth: .infinity)
         }
+        .background(Color.guestBackground)
+        .foregroundColor(.guestText)
         .buttonStyle(.plain)
-        .padding(20)
-        .frame(maxWidth: 650)
-        .frame(maxWidth: .infinity)
-        .sheet(item: $document) { PrivacyPolicyView(document: $0) }
     }
 
-    @ViewBuilder private func shortcuts(stacked: Bool) -> some View {
-        Button(action: onMenu) {
-            shortcut("Открыть меню", icon: "fork.knife", stacked: stacked)
-                .foregroundColor(.guestText)
-                .guestPanel(.guestActive, border: .guestOutline)
-        }
-        .accessibilityIdentifier("guest.openMenu")
-
+    private func card(minHeight: CGFloat) -> some View {
         Button(action: onLoyalty) {
-            shortcut("Моя карта", icon: "qrcode", stacked: stacked)
-                .foregroundColor(.guestBackground)
-                .guestPanel(.guestAccent, border: .guestAccent)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("Моя карта").font(.title.bold())
+                    Text(cardHint).font(.body).foregroundColor(.guestText)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: "qrcode").font(.system(size: 32, weight: .medium))
+                        .frame(width: 56, height: 56)
+                        .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 15))
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
+            .background(alignment: .trailing) {
+                YarLogoEmblem(height: 118).opacity(0.05).offset(x: 38, y: -16)
+                    .accessibilityHidden(true).allowsHitTesting(false)
+            }
+            .yarPassSurface()
+            .contentShape(Rectangle())
         }
-        .accessibilityHint("Открывает карту лояльности. Может потребоваться вход.")
         .accessibilityIdentifier("guest.openCard")
     }
 
-    private func shortcut(_ title: String, icon: String, stacked: Bool) -> some View {
-        let layout = stacked ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 12))
-        return layout {
-            Image(systemName: icon)
-                .font(.title.weight(.medium))
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 16)
-        .frame(maxWidth: .infinity, minHeight: stacked ? 64 : 108, maxHeight: stacked ? nil : .infinity)
-        .contentShape(Rectangle())
-    }
-
-    private var documents: some View {
-        Menu {
-            ForEach(PolicyDocument.allCases) { policy in
-                Button(policy.title) { document = policy }
-                    .accessibilityIdentifier("policy.\(policy.rawValue).open")
+    private var menu: some View {
+        Button(action: onMenu) {
+            HStack(spacing: 12) {
+                Image(systemName: "fork.knife").accessibilityHidden(true)
+                Text("Открыть меню").fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.right").accessibilityHidden(true)
             }
-        } label: {
-            HStack(spacing: 6) {
-                Text("Документы")
-                Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
-            }
-            .font(.footnote.weight(.medium))
-            .foregroundColor(.guestMuted)
-            .frame(minHeight: 44)
-            .padding(.horizontal, 12)
+            .font(.headline)
+            .foregroundColor(.white)
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .guestPanel(.guestActive, border: .guestOutline, radius: 15)
             .contentShape(Rectangle())
         }
-        .menuIndicator(.hidden)
-        .accessibilityHint("Политика приватности и политика конфиденциальности")
-        .accessibilityIdentifier("guest.documents")
+        .accessibilityIdentifier("guest.openMenu")
     }
 
-    private func row(_ title: String, _ value: String, _ icon: String, _ arrow: String) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon).font(.title2).foregroundColor(.guestAccent)
-                .frame(width: 28).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.headline).foregroundColor(.guestText)
-                Text(value).font(.body).foregroundColor(.guestMuted)
+    private func contacts(rowHeight: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Button(action: onContacts) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(VenueDetails.street).font(.title2.bold())
+                        Label(VenueDetails.city + " · " + VenueDetails.hours, systemImage: "clock")
+                            .font(.subheadline).foregroundColor(.guestMuted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote).foregroundColor(.guestMuted)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 18).contentShape(Rectangle())
             }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            Image(systemName: arrow).foregroundColor(.guestMuted).accessibilityHidden(true)
+            .accessibilityLabel(VenueDetails.address + ", " + VenueDetails.hours)
+            .accessibilityHint("Открыть контакты и карту местности")
+            .accessibilityIdentifier("guest.contacts")
+            Divider().overlay(Color.guestLine)
+            Link(destination: VenueDetails.routeURL) {
+                row("Маршрут", icon: "location", height: rowHeight)
+            }
+            .accessibilityHint("Проложить маршрут в Яндекс Картах")
+            Divider().overlay(Color.guestLine)
+            Link(destination: VenueDetails.phoneURL) {
+                row(VenueDetails.phone, icon: "phone", height: rowHeight)
+            }
+            .accessibilityLabel("Позвонить, " + VenueDetails.phone)
         }
-        .padding(16).contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 18).padding(.bottom, 4)
+        .guestPanel(.guestSurface, radius: 18)
+    }
+
+    private func row(_ title: String, icon: String, height: CGFloat) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundColor(.guestAccent).frame(width: 22).accessibilityHidden(true)
+            Text(title).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: "arrow.up.right").font(.footnote).foregroundColor(.guestMuted).accessibilityHidden(true)
+        }
+        .font(.body.weight(.medium))
+        .padding(.vertical, 8).frame(minHeight: height).contentShape(Rectangle())
     }
 }

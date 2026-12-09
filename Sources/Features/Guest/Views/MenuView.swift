@@ -1,15 +1,21 @@
 import SwiftUI
 
 public struct MenuView: View {
-    private static let bundled = try? VenueMenu.load()
+    @StateObject private var catalog: GuestCatalog
 
-    public init() {}
+    public init() {
+        _catalog = StateObject(wrappedValue: GuestCatalog())
+    }
+
+    init(catalog: GuestCatalog) {
+        _catalog = StateObject(wrappedValue: catalog)
+    }
 
     public var body: some View {
         NavigationStack {
             Group {
-                if let menu = Self.bundled {
-                    MenuBrowser(menu: menu)
+                if let menu = catalog.menu, let selection = catalog.selection {
+                    MenuBrowser(menu: menu, selection: selection)
                 } else {
                     ScrollView {
                         VStack(spacing: 16) {
@@ -32,12 +38,7 @@ public struct MenuView: View {
 
 struct MenuBrowser: View {
     let menu: VenueMenu
-    @StateObject private var selection: MenuSelection
-
-    init(menu: VenueMenu) {
-        self.menu = menu
-        _selection = StateObject(wrappedValue: MenuSelection(menu: menu))
-    }
+    @ObservedObject var selection: MenuSelection
 
     @State private var service: MenuService = .main
     @State private var categoryID: String?
@@ -46,6 +47,7 @@ struct MenuBrowser: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var verticalSize
 
+    private var compactFilters: Bool { verticalSize == .compact || typeSize.isAccessibilitySize }
     private var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var selected: MenuCategory? { menu.categories.first { $0.id == categoryID } }
 
@@ -53,7 +55,7 @@ struct MenuBrowser: View {
         let categories = menu.filtered(query: query, categoryID: categoryID, browsing: service)
         VStack(spacing: 0) {
             VStack(spacing: 6) {
-                if !searching && !editing && verticalSize != .compact {
+                if !searching && !editing && !compactFilters {
                     servicePicker
                 }
                 searchField
@@ -69,7 +71,15 @@ struct MenuBrowser: View {
                             .font(.subheadline.weight(.medium)).foregroundColor(.guestText)
                             .accessibilityAddTraits(.isHeader)
                     }
-                    if !searching { updateDate }
+                    if !searching {
+                        VStack(alignment: .leading, spacing: 4) {
+                            updateDate
+                            if selection.entries.isEmpty {
+                                Text("Нажмите «+», чтобы собрать свой список.")
+                                    .font(.footnote).foregroundColor(.guestMuted)
+                            }
+                        }
+                    }
                     if categories.isEmpty { emptyResults }
                     ForEach(categories) { category in
                         MenuGroupView(category: category, selection: selection)
@@ -118,7 +128,7 @@ struct MenuBrowser: View {
             }
         }
         .padding(3)
-        .guestPanel(.guestSurface, radius: 11)
+        .guestPanel(.guestSurface, radius: 15)
     }
 
     @ViewBuilder private var serviceButtons: some View {
@@ -127,9 +137,9 @@ struct MenuBrowser: View {
                 Text(value.title).font(.subheadline.weight(service == value ? .bold : .medium))
                     .fixedSize().padding(.horizontal, 8)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .foregroundColor(service == value ? .guestText : .guestAccent)
+                    .foregroundColor(service == value ? .white : .guestDescription)
                     .guestPanel(service == value ? .guestActive : .clear,
-                                border: service == value ? .guestOutline : .clear, radius: 8)
+                                border: service == value ? .guestOutline : .clear, radius: 12)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -159,19 +169,19 @@ struct MenuBrowser: View {
         }
         .padding(.leading, 14).padding(.trailing, 6)
         .frame(minHeight: 48)
-        .guestPanel(.guestSurface, border: editing ? .guestAccent : .guestOutline, radius: 9)
+        .guestPanel(.guestSurface, border: editing ? .guestAccent : .guestOutline, radius: 14)
     }
 
     private var scopeTitle: String {
         if let selected { return selected.title }
         if searching || editing { return "По всему меню" }
-        return verticalSize == .compact ? "Разделы · " + service.title : "Все разделы"
+        return compactFilters ? "Разделы · " + service.title : "Все разделы"
     }
 
     private var categoryPicker: some View {
         HStack(spacing: 8) {
             Menu {
-                if verticalSize == .compact || searching || editing {
+                if compactFilters || searching || editing {
                     Section("Открыть меню") {
                         ForEach(MenuService.allCases, id: \.self) { value in
                             Button(value.title) { select(value) }
@@ -226,7 +236,8 @@ struct MenuBrowser: View {
 
     private var emptyResults: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Ничего не найдено").font(.title2.bold())
+            Image(systemName: "magnifyingglass").font(.title).foregroundColor(.guestAccent).accessibilityHidden(true)
+            Text("Ничего не найдено").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Text("Проверьте название или попробуйте другой ингредиент.")
             Button {
                 if categoryID != nil { categoryID = nil } else { query = "" }
@@ -244,14 +255,12 @@ struct MenuGroupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(category.title.uppercased()).font(.yarSection).foregroundColor(.guestAccent).accessibilityAddTraits(.isHeader)
+            Text(category.title.uppercased()).font(.yarSection).foregroundColor(.guestText).accessibilityAddTraits(.isHeader)
             if let hours = category.note {
-                Text(hours).font(.subheadline).foregroundColor(.guestMuted)
+                Label(hours, systemImage: "clock").font(.subheadline).foregroundColor(.guestMuted)
             }
-            Divider().overlay(Color.guestLine)
             ForEach(category.items) { item in
                 DishRow(item: item, selection: selection)
-                Divider().overlay(Color.guestLine)
             }
         }
     }
@@ -266,12 +275,12 @@ struct DishRow: View {
             NavigationLink(value: item.id) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(item.name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(item.name).font(.headline).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "chevron.right").font(.footnote).foregroundColor(.guestMuted)
                             .accessibilityHidden(true)
                     }
                     if !item.description.isEmpty {
-                        Text(item.description).font(.subheadline).foregroundColor(.guestDescription)
+                        Text(item.description).font(.subheadline).lineSpacing(2).multilineTextAlignment(.leading).foregroundColor(.guestDescription)
                     }
                 }
                 .frame(minHeight: 44, alignment: .leading)
@@ -283,7 +292,9 @@ struct DishRow: View {
             .accessibilityIdentifier("menu.item." + item.id)
             VariantList(item: item, selection: selection)
         }
-        .padding(.vertical, 4)
+        .padding(15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .guestPanel(.guestSurface, radius: 17)
         .foregroundColor(.guestText)
     }
 }
@@ -326,19 +337,21 @@ struct DishContent: View {
             if let hours = category.note {
                 Label(hours, systemImage: "clock").foregroundColor(.guestMuted)
             }
+            if !item.description.isEmpty {
+                Text(item.description).font(.body).lineSpacing(3).foregroundColor(.guestDescription)
+            }
             VStack(alignment: .leading, spacing: 12) {
+                Text(item.variants.count > 1 ? "Выберите порцию" : "Порция")
+                    .font(.subheadline.weight(.semibold)).foregroundColor(.guestMuted)
                 VariantList(item: item, selection: selection)
             }
-            .padding(18).guestPanel(.guestRaised)
+            .padding(16).guestPanel(.guestSurface, radius: 17)
             if item.variants.allSatisfy({ $0.size.isEmpty }) {
                 Text("Размер порции не указан.").foregroundColor(.guestMuted)
             }
-            if !item.description.isEmpty {
-                Text(item.description).font(.body)
-            }
             if !item.details.isEmpty {
                 Text("СОСТАВ").font(.yarSection).foregroundColor(.guestAccent).accessibilityAddTraits(.isHeader)
-                Text(item.details).font(.body)
+                Text(item.details).font(.body).lineSpacing(4).textSelection(.enabled)
             } else if item.description.isEmpty {
                 Text("Состав в меню не указан.").foregroundColor(.guestMuted)
             }

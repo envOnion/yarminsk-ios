@@ -65,28 +65,21 @@ public struct PhoneInputField: View {
         return !errorMessage.isEmpty
     }
 
-    private var underlineColor: Color {
-        if hasError {
-            return .yarError
-        } else if isFocused {
-            return .yarSecondary
-        } else {
-            return .yarSubject80
-        }
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let title, !title.isEmpty {
-                Text(title.uppercased())
+                Text(title)
                     .font(.yarBodyXSMedium)
                     .foregroundColor(hasError ? .yarError : .yarSubject40)
-                    .tracking(0.8)
+                    .accessibilityHidden(true)
             }
 
-            HStack(spacing: 8) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
+            layout {
                 // Country Code Picker Menu
-                countryPickerMenu
+                countryPickerMenu.frame(minHeight: 44)
 
                 // Phone Number Digits Input Field
                 ZStack(alignment: .leading) {
@@ -94,7 +87,7 @@ public struct PhoneInputField: View {
                         Text(selectedCountry.placeholderMask)
                             .font(.yarBodySRegular)
                             .foregroundColor(.yarSubject50)
-                            .tracking(0.6)
+                            .allowsHitTesting(false).accessibilityHidden(true)
                     }
 
                     TextField("", text: Binding(
@@ -107,17 +100,11 @@ public struct PhoneInputField: View {
                     .tint(.yarSecondary)
                     .keyboardType(.numberPad)
                     .textContentType(.telephoneNumber)
+                    .frame(minHeight: 44)
                     .accessibilityLabel(title ?? "Номер телефона")
                 }
             }
-            .padding(.vertical, 8)
-
-            // Underline border
-            Rectangle()
-                .fill(underlineColor)
-                .frame(height: isFocused || hasError ? 2 : 1)
-                .animation(.easeInOut(duration: 0.2), value: isFocused)
-                .animation(.easeInOut(duration: 0.2), value: hasError)
+            .yarInputSurface(focused: isFocused, invalid: hasError)
 
             // Error display
             if let errorMessage, !errorMessage.isEmpty {

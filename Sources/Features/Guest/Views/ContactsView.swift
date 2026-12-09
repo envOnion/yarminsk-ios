@@ -41,8 +41,8 @@ public struct ContactsView: View {
                         }
                     }
                     .frame(height: mapHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .guestPanel(.guestSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .guestPanel(.guestSurface, radius: 18)
 
                     PolicyLinksView(alignment: .leading, font: .footnote, color: .guestMuted)
                     Link(destination: VenueDetails.mapTermsURL) {
@@ -67,10 +67,13 @@ public struct ContactsView: View {
 struct ContactActions: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("ЖДЁМ В ГОСТИ").font(.yarGuestTitle).accessibilityAddTraits(.isHeader)
-            Text(VenueDetails.address).font(.title3.weight(.medium)).textSelection(.enabled)
-            Text("Хостес · " + VenueDetails.phone).font(.body)
-                .foregroundColor(.guestMuted).textSelection(.enabled)
+            Text(VenueDetails.address).font(.title2.bold()).textSelection(.enabled)
+                .accessibilityAddTraits(.isHeader)
+            Label(VenueDetails.hours, systemImage: "clock").foregroundColor(.guestDescription)
+            Text("У блюд своё расписание. Часы подачи указаны в меню.")
+                .font(.subheadline).foregroundColor(.guestMuted)
+            Text("Хостес · " + VenueDetails.phone).font(.body.weight(.medium))
+                .textSelection(.enabled)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { actions }
                 VStack(spacing: 10) { actions }
@@ -98,7 +101,7 @@ struct ContactActions: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .guestPanel(color, border: .guestOutline, radius: 10)
+            .guestPanel(color, border: .guestOutline, radius: 15)
     }
 }
 

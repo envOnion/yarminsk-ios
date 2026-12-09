@@ -29,6 +29,7 @@ public struct DiscountCardView: View {
                         Button("Повторить попытку") {
                             Task { await viewModel.refresh() }
                         }
+                        .frame(minHeight: 44)
                         .disabled(viewModel.isLoading)
                         .tint(.yarSecondary)
                     }
@@ -38,14 +39,13 @@ public struct DiscountCardView: View {
                     .cornerRadius(24)
                 }
 
-                // Subtitle helper
-                Text("Покажите QR-код при расчете для получения скидки")
-                    .font(.yarBodyXSRegular)
-                    .foregroundColor(.yarSubject50)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-                    .padding(.top, 8)
+                if viewModel.discountCard != nil {
+                    Text("Покажите QR-код при расчёте для получения скидки.")
+                        .font(.callout).foregroundColor(.guestMuted)
+                        .multilineTextAlignment(.center)
+                }
             }
+            .frame(maxWidth: 480)
             .padding(.horizontal, 20)
             .padding(.top, 16)
             .padding(.bottom, 32)
@@ -59,98 +59,52 @@ public struct DiscountCardView: View {
     // MARK: - Active Card View
 
     private func cardContent(card: DiscountCard) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            // Top row: Logo emblem + "ЯР МИНСК"
+        VStack(spacing: 16) {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    tier(card).fixedSize()
+                    Spacer(minLength: 12)
+                    discount(card).fixedSize()
+                }
+                VStack(spacing: 8) {
+                    tier(card)
+                    discount(card)
+                }
+            }
+
+            // Keep the original payload, renderer, white margin and size.
+            QRCodeView(data: card.qrData, size: 190, padding: 14, cornerRadius: 18, boxColor: .white)
+                .layoutPriority(1)
+            Text(card.qrData)
+                .font(.body.monospaced().weight(.medium))
+                .foregroundColor(.guestText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Divider().overlay(Color.guestOutline.opacity(0.5))
             HStack(spacing: 12) {
-                YarLogoEmblem(height: 24)
-
-                Text("ЯР МИНСК")
-                    .font(.yarHeadline4)
-                    .foregroundColor(.yarSubject00)
-                    .tracking(2.0)
-
-                Spacer()
+                Text(card.cardHolder)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("Держатель карты, " + card.cardHolder)
+                Spacer(minLength: 0)
+                YarLogoEmblem(height: 24).accessibilityHidden(true)
             }
-
-            // Thin divider
-            Rectangle()
-                .fill(Color.white.opacity(0.12))
-                .frame(height: 1)
-
-            // Card tier title with gradient
-            tierTitleView(tier: card.tier)
-
-            // Two-column info: Cardholder name & Discount percentage
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("ДЕРЖАТЕЛЬ КАРТЫ")
-                        .font(.yarBodyXSRegular)
-                        .foregroundColor(.yarSubject40)
-                        .tracking(1.0)
-
-                    Text(card.cardHolder.uppercased())
-                        .font(.yarBodySBold)
-                        .foregroundColor(.yarSubject00)
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("СКИДКА")
-                        .font(.yarBodyXSRegular)
-                        .foregroundColor(.yarSubject40)
-                        .tracking(1.0)
-
-                    Text(card.discountLabel)
-                        .font(.yarBodyMBold)
-                        .foregroundColor(.yarSubject00)
-                }
-            }
-
-            // Centered QR Code
-            VStack(spacing: 10) {
-                QRCodeView(
-                    data: card.qrData,
-                    size: 190,
-                    padding: 14,
-                    cornerRadius: 18,
-                    boxColor: .white
-                )
-
-                Text(card.qrData)
-                    .font(.oswald(.medium, size: 16))
-                    .foregroundColor(.yarSubject40)
-                    .tracking(3.0)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 8)
         }
-        .padding(24)
-        .background(LinearGradient.yarCardBackgroundGradient)
-        .cornerRadius(24)
-        .overlay(
-            RoundedRectangle(cornerRadius: 24)
-                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.45), radius: 20, x: 0, y: 10)
+        .foregroundColor(.guestText)
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .yarPassSurface()
     }
 
-    // MARK: - Tier Title
+    private func tier(_ card: DiscountCard) -> some View {
+        Text(card.tier.title)
+            .font(.yarSection)
+            .foregroundStyle(tierGradient(for: card.tier))
+            .accessibilityAddTraits(.isHeader)
+    }
 
-    @ViewBuilder
-    private func tierTitleView(tier: DiscountTier) -> some View {
-        Text(tier.title)
-            .font(.oswald(.bold, size: 30))
-            .tracking(2.5)
-            .overlay(
-                tierGradient(for: tier)
-                    .mask(
-                        Text(tier.title)
-                            .font(.oswald(.bold, size: 30))
-                            .tracking(2.5)
-                    )
-            )
+    private func discount(_ card: DiscountCard) -> some View {
+        Text("Скидка " + card.discountLabel).font(.headline.monospacedDigit())
     }
 
     private func tierGradient(for tier: DiscountTier) -> LinearGradient {
@@ -169,63 +123,16 @@ public struct DiscountCardView: View {
     // MARK: - Skeleton Shimmer View
 
     private var skeletonCardView: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Top Row Placeholder
-            HStack(spacing: 12) {
-                ShimmerBox(cornerRadius: 6, height: 24)
-                    .frame(width: 40)
-                ShimmerBox(cornerRadius: 6, height: 24)
-                    .frame(width: 120)
-                Spacer()
-            }
-
-            // Divider Placeholder
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(height: 1)
-
-            // Tier Placeholder
-            ShimmerBox(cornerRadius: 6, height: 32)
-                .frame(width: 140)
-
-            // Two-column Info Placeholder
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    ShimmerBox(cornerRadius: 4, height: 12)
-                        .frame(width: 90)
-                    ShimmerBox(cornerRadius: 4, height: 18)
-                        .frame(width: 140)
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 6) {
-                    ShimmerBox(cornerRadius: 4, height: 12)
-                        .frame(width: 50)
-                    ShimmerBox(cornerRadius: 4, height: 18)
-                        .frame(width: 40)
-                }
-            }
-
-            // Center QR Code Placeholder
-            VStack(spacing: 12) {
-                ShimmerBox(cornerRadius: 18, height: 218)
-                    .frame(width: 218)
-
-                ShimmerBox(cornerRadius: 4, height: 16)
-                    .frame(width: 80)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 8)
+        VStack(spacing: 16) {
+            ShimmerBox(cornerRadius: 8, height: 28)
+            ShimmerBox(cornerRadius: 18, height: 218).frame(width: 218)
+            ShimmerBox(cornerRadius: 8, height: 20).frame(width: 120)
+            ShimmerBox(cornerRadius: 8, height: 24)
         }
-        .padding(24)
-        .background(LinearGradient.yarCardBackgroundGradient)
-        .cornerRadius(24)
-        .overlay(
-            RoundedRectangle(cornerRadius: 24)
-                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.3), radius: 20, x: 0, y: 10)
+        .padding(18)
+        .yarPassSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Карта загружается")
     }
 
 }

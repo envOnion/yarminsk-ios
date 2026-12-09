@@ -6,6 +6,7 @@ public struct RootView: View {
 
     @StateObject private var authViewModel: AuthViewModel
     @StateObject private var loyaltyViewModel: LoyaltyViewModel
+    @StateObject private var catalog = GuestCatalog()
     @State private var selectedTab: GuestTab = .home
 
     public init(container: AppContainer) {
@@ -23,9 +24,9 @@ public struct RootView: View {
     public var body: some View {
         TabView(selection: $selectedTab) {
             GuestHomeView(onMenu: { selectedTab = .menu }, onContacts: { selectedTab = .contacts },
-                          onLoyalty: { selectedTab = .loyalty })
+                          onLoyalty: { selectedTab = .loyalty }, cardHint: cardHint, selection: catalog.selection)
                 .tabItem { Label("Главная", systemImage: "house") }.tag(GuestTab.home)
-            MenuView()
+            MenuView(catalog: catalog)
                 .tabItem { Label("Меню", systemImage: "fork.knife") }.tag(GuestTab.menu)
             ContactsView()
                 .tabItem { Label("Контакты", systemImage: "mappin.and.ellipse") }.tag(GuestTab.contacts)
@@ -41,6 +42,12 @@ public struct RootView: View {
                 router.navigate(to: profile == nil ? .entry : .main)
             }
         }
+    }
+
+    private var cardHint: String {
+        guard router.currentRoute == .main else { return "Вход и регистрация" }
+        if loyaltyViewModel.needsRegistration { return "Завершить оформление" }
+        return loyaltyViewModel.discountCard == nil ? "Открыть карту лояльности" : "Показать при расчёте"
     }
 
     private var loyaltyContent: some View {

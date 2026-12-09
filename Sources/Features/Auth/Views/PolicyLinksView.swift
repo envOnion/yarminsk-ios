@@ -37,3 +37,27 @@ public struct PolicyLinksView: View {
         }
     }
 }
+
+struct PolicyMenu: View {
+    @State private var document: PolicyDocument?
+
+    var body: some View {
+        Menu {
+            ForEach(PolicyDocument.allCases) { policy in
+                Button(policy.title) { document = policy }
+                    .accessibilityIdentifier("policy.\(policy.rawValue).open")
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text("Документы")
+                Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
+            }
+            .font(.footnote.weight(.medium)).foregroundColor(.guestMuted)
+            .frame(minHeight: 44).padding(.horizontal, 12).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .accessibilityHint("Политика приватности и политика конфиденциальности")
+        .sheet(item: $document) { PrivacyPolicyView(document: $0) }
+    }
+}
