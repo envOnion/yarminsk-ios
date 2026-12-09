@@ -51,6 +51,31 @@ public struct MenuItem: Decodable, Identifiable {
     }
 }
 
+public enum PolicyDocument: String, CaseIterable, Identifiable {
+    case privacy
+    case confidentiality
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .privacy: return "Политика приватности"
+        case .confidentiality: return "Политика конфиденциальности"
+        }
+    }
+
+    public var relatedDocument: PolicyDocument {
+        self == .privacy ? .confidentiality : .privacy
+    }
+
+    public func load() throws -> VenuePrivacyPolicy {
+        switch self {
+        case .privacy: return try VenuePrivacyPolicy.loadAppDisclosure()
+        case .confidentiality: return try VenuePrivacyPolicy.load()
+        }
+    }
+}
+
 public struct VenuePrivacyPolicy: Decodable {
     public let title: String
     public let effectiveDate: String

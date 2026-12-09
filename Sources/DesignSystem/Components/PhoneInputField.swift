@@ -107,6 +107,7 @@ public struct PhoneInputField: View {
                     .tint(.yarSecondary)
                     .keyboardType(.numberPad)
                     .textContentType(.telephoneNumber)
+                    .accessibilityLabel(title ?? "Номер телефона")
                 }
             }
             .padding(.vertical, 8)
@@ -128,6 +129,16 @@ public struct PhoneInputField: View {
         }
         .onAppear {
             parseInitialPhone()
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if isFocused {
+                    Spacer()
+                    Button("Готово") { isFocused = false }
+                        .accessibilityLabel("Скрыть клавиатуру")
+                        .accessibilityIdentifier("phoneInput.dismissKeyboard")
+                }
+            }
         }
     }
 

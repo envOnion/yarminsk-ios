@@ -1,0 +1,32 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "discount": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['id', 'userId', 'cardHolder', 'discount', 'qrData', 'phone'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128 && (!data.exists() || newData.val() === data.val())"
+        },
+        "userId": {
+          ".validate": "newData.isString() && newData.val() === $uid"
+        },
+        "cardHolder": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "discount": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100 && ((!data.exists() && newData.val() === 10) || (data.exists() && newData.val() === data.val()))"
+        },
+        "qrData": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 256 && (!data.exists() || newData.val() === data.val())"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -5,7 +5,6 @@ public struct GuestHomeView: View {
     public let onContacts: () -> Void
     public let onLoyalty: () -> Void
     @Environment(\.openURL) private var openURL
-    @State private var showPrivacy = false
 
     public var body: some View {
         NavigationStack {
@@ -89,9 +88,7 @@ public struct GuestHomeView: View {
                     }
                     .buttonStyle(.plain)
 
-                    Button("Политика конфиденциальности") { showPrivacy = true }
-                        .font(.yarBodyXSRegular)
-                        .foregroundColor(.yarSubject40)
+                    PolicyLinksView()
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                 }
@@ -100,7 +97,6 @@ public struct GuestHomeView: View {
             }
             .background(Color.yarSubject95)
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showPrivacy) { PrivacyPolicyView() }
         }
     }
 

@@ -26,3 +26,9 @@ DerivedData/
 # User-specific Xcode schemes / state
 *.xcuserstate
 project.xcworkspace/xcuserdata/
+
+# Local Firebase emulator/test dependencies and logs
+node_modules/
+*-debug.log
+.firebase/
+__pycache__/

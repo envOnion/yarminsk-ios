@@ -60,6 +60,18 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
         return mapUserToProfile(result.user)
     }
 
+    public func sendPasswordReset(email: String) async throws {
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard ValidationRules.isValidEmail(normalizedEmail) else {
+            throw AuthServiceError.invalidInput("Введите корректный адрес электронной почты")
+        }
+        do {
+            try await auth.sendPasswordReset(withEmail: normalizedEmail)
+        } catch {
+            if let error = Self.localizedPasswordResetError(error) { throw error }
+        }
+    }
+
     public func signInWithApple(
         idToken: String,
         rawNonce: String,
@@ -110,14 +122,17 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
             throw AuthServiceError.notAuthenticated
         }
 
+        let userID = user.uid
         let fullName = "\(name) \(lastName)".trimmingCharacters(in: .whitespaces)
         let changeRequest = user.createProfileChangeRequest()
         changeRequest.displayName = fullName
+        try requireCurrentUser(userID)
         try await changeRequest.commitChanges()
+        try requireCurrentUser(userID)
         try await user.reload()
+        try requireCurrentUser(userID)
 
-        let updatedUser = auth.currentUser ?? user
-        var profile = mapUserToProfile(updatedUser)
+        var profile = mapUserToProfile(user)
         if !name.isEmpty {
             profile.name = name
         }
@@ -177,6 +192,34 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
             await MainActor.run { GIDSignIn.sharedInstance.signOut() }
         } catch {
             throw Self.localizedAuthError(error)
+        }
+    }
+
+    private func requireCurrentUser(_ userID: String) throws {
+        guard auth.currentUser?.uid == userID else {
+            throw AuthServiceError.notAuthenticated
+        }
+    }
+
+    /// Firebase may return userNotFound when email enumeration protection is disabled.
+    /// Keep its public reset result identical to a successful request.
+    static func localizedPasswordResetError(_ error: Error) -> Error? {
+        let nsError = error as NSError
+        guard nsError.domain == AuthErrors.domain,
+              let code = AuthErrorCode(rawValue: nsError.code) else {
+            return AuthServiceError.underlying("Не удалось отправить письмо для восстановления. Попробуйте ещё раз")
+        }
+        switch code {
+        case .userNotFound:
+            return nil
+        case .invalidEmail, .missingEmail:
+            return AuthServiceError.invalidInput("Введите корректный адрес электронной почты")
+        case .networkError, .webNetworkRequestFailed:
+            return AuthServiceError.underlying("Не удалось связаться с сервером. Проверьте подключение к интернету")
+        case .tooManyRequests:
+            return AuthServiceError.underlying("Слишком много запросов. Попробуйте позже")
+        default:
+            return AuthServiceError.underlying("Не удалось отправить письмо для восстановления. Попробуйте ещё раз")
         }
     }
 

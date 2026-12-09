@@ -35,6 +35,7 @@ public struct RootView: View {
         .tint(.yarSecondary)
         .task {
             for await profile in container.authService.observeAuthState() {
+                loyaltyViewModel.updateAuthState(profile)
                 authViewModel.updateAuthState(profile)
                 router.navigate(to: profile == nil ? .entry : .main)
             }

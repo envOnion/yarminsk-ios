@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// View model managing loyalty state, card fetching, user registration, and session.
+/// Loyalty data is scoped to the authenticated UID and to the latest request.
 @MainActor
 public final class LoyaltyViewModel: ObservableObject {
     @Published public var profile: UserProfile?
@@ -13,6 +13,8 @@ public final class LoyaltyViewModel: ObservableObject {
     private let authService: AuthServiceProtocol
     private let discountService: DiscountServiceProtocol
     private let sessionStorage: SessionStorageProtocol
+    private var userId: String?
+    private var requestId = UUID()
 
     public init(
         authService: AuthServiceProtocol,
@@ -24,103 +26,115 @@ public final class LoyaltyViewModel: ObservableObject {
         self.sessionStorage = sessionStorage
     }
 
-    /// Fetches the current user profile and checks for an existing loyalty discount card.
-    /// Sets `needsRegistration = true` if no card is found in the database.
-    public func loadData() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-
-        let user = authService.currentUser()
-        self.profile = user
-
-        guard let userId = user?.id, !userId.isEmpty else {
-            self.discountCard = nil
-            self.needsRegistration = false
-            return
+    /// Called synchronously by the auth observer before showing another account.
+    public func updateAuthState(_ user: UserProfile?) {
+        let nextId = user?.id.isEmpty == false ? user?.id : nil
+        if userId != nextId {
+            requestId = UUID()
+            discountCard = nil
+            needsRegistration = false
+            errorMessage = nil
+            isLoading = false
         }
+        userId = nextId
+        profile = nextId == nil ? nil : user
+    }
+
+    public func loadData() async {
+        updateAuthState(authService.currentUser())
+        guard let userId else { return }
+        // Registration is shown only after a successful read confirms no card.
+        needsRegistration = false
+        let request = beginRequest()
+        defer { finishRequest(request) }
 
         do {
             let card = try await discountService.getDiscount(userId: userId)
-            self.discountCard = card
-            self.needsRegistration = (card == nil)
+            guard accepts(request, userId: userId) else { return }
+            try card?.validate(for: userId)
+            discountCard = card
+            needsRegistration = card == nil
         } catch {
-            self.errorMessage = error.localizedDescription
+            guard accepts(request, userId: userId) else { return }
+            errorMessage = error.localizedDescription
         }
     }
 
-    /// Updates the user profile and creates a new loyalty discount card.
-    /// Automatically sets `needsRegistration = false` upon success.
     public func createCard(name: String, lastName: String, phone: String) async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
+        updateAuthState(authService.currentUser())
+        guard let userId, !isLoading else { return }
+        let request = beginRequest()
+        defer { finishRequest(request) }
 
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPhone = phone.trimmingCharacters(in: .whitespacesAndNewlines)
 
         do {
-            // 1. Update user profile
             let updatedProfile = try await authService.updateProfile(
-                name: trimmedName,
-                lastName: trimmedLastName,
-                phone: trimmedPhone
+                name: trimmedName, lastName: trimmedLastName, phone: trimmedPhone
             )
-            self.profile = updatedProfile
+            guard accepts(request, userId: userId) else { return }
+            guard updatedProfile.id == userId else { throw DiscountCardDataError.invalidData }
+            profile = updatedProfile
 
-            // 2. Generate new discount card
             let cardId = UUID().uuidString
-            let cardHolder = "\(trimmedName) \(trimmedLastName)".uppercased()
-            let qrPrefix = String(cardId.prefix(6)).uppercased()
-
             let card = DiscountCard(
                 id: cardId,
-                userId: updatedProfile.id,
-                cardHolder: cardHolder,
+                userId: userId,
+                cardHolder: "\(trimmedName) \(trimmedLastName)".uppercased(),
                 discount: 10.0,
-                qrData: qrPrefix,
+                qrData: String(cardId.prefix(6)).uppercased(),
                 phone: trimmedPhone
             )
-
             try await discountService.createDiscount(card)
-            self.discountCard = card
-            self.needsRegistration = false
+            guard accepts(request, userId: userId) else { return }
+            discountCard = card
+            needsRegistration = false
         } catch {
-            self.errorMessage = error.localizedDescription
+            guard accepts(request, userId: userId) else { return }
+            errorMessage = error.localizedDescription
         }
     }
 
-    /// Re-fetches the discount card from the backend service.
     public func refresh() async {
-        guard let userId = profile?.id ?? authService.currentUser()?.id, !userId.isEmpty else {
-            return
-        }
-
-        do {
-            let card = try await discountService.getDiscount(userId: userId)
-            self.discountCard = card
-            self.needsRegistration = (card == nil)
-        } catch {
-            self.errorMessage = error.localizedDescription
-        }
+        await loadData()
     }
 
-    /// Signs out the current user and clears persisted session tokens.
     public func signOut() async {
-        isLoading = true
-        defer { isLoading = false }
-
+        // Invalidate in-flight reads/writes before yielding to the auth service.
+        requestId = UUID()
+        updateAuthState(nil)
+        let request = beginRequest()
+        defer { finishRequest(request) }
         do {
             try await authService.signOut()
+            guard requestId == request, authService.currentUser() == nil else { return }
+            sessionStorage.clearToken()
         } catch {
-            self.errorMessage = error.localizedDescription
-            return
+            guard requestId == request else { return }
+            updateAuthState(authService.currentUser())
+            errorMessage = error.localizedDescription
         }
+    }
 
-        sessionStorage.clearToken()
-        self.profile = nil
-        self.discountCard = nil
-        self.needsRegistration = false
+    private func beginRequest() -> UUID {
+        requestId = UUID()
+        isLoading = true
+        errorMessage = nil
+        return requestId
+    }
+
+    private func accepts(_ request: UUID, userId: String) -> Bool {
+        guard requestId == request else { return false }
+        guard authService.currentUser()?.id == userId else {
+            updateAuthState(authService.currentUser())
+            return false
+        }
+        return self.userId == userId
+    }
+
+    private func finishRequest(_ request: UUID) {
+        if requestId == request { isLoading = false }
     }
 }

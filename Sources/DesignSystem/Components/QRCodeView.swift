@@ -1,6 +1,4 @@
 import SwiftUI
-import CoreImage
-import CoreImage.CIFilterBuiltins
 
 public struct QRCodeView: View {
     public let data: String
@@ -9,7 +7,11 @@ public struct QRCodeView: View {
     public let cornerRadius: CGFloat
     public let boxColor: Color
 
-    private let context = CIContext()
+    private struct RenderedCode {
+        let payload: String
+        let image: UIImage?
+    }
+    @State private var renderedCode: RenderedCode?
 
     public init(
         data: String,
@@ -27,7 +29,7 @@ public struct QRCodeView: View {
 
     public var body: some View {
         Group {
-            if let qrImage = generateQRCode(from: data) {
+            if renderedCode?.payload == data, let qrImage = renderedCode?.image {
                 Image(uiImage: qrImage)
                     .interpolation(.none)
                     .resizable()
@@ -44,30 +46,15 @@ public struct QRCodeView: View {
         .background(boxColor)
         .cornerRadius(cornerRadius)
         .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
-    }
-
-    private func generateQRCode(from string: String) -> UIImage? {
-        guard !string.isEmpty, let filter = CIFilter(name: "CIQRCodeGenerator") else {
-            return nil
+        .accessibilityLabel("QR-код карты гостя")
+        .task(id: data) {
+            let payload = data
+            let image = await Task.detached(priority: .userInitiated) {
+                QRCodeRenderer.shared.image(for: payload)
+            }.value
+            guard !Task.isCancelled else { return }
+            renderedCode = RenderedCode(payload: payload, image: image)
         }
-
-        let messageData = string.data(using: .utf8)
-        filter.setValue(messageData, forKey: "inputMessage")
-        filter.setValue("M", forKey: "inputCorrectionLevel")
-
-        guard let outputCIImage = filter.outputImage else {
-            return nil
-        }
-
-        // Scale up using nearest-neighbor transform to keep pixel-sharp borders
-        let transform = CGAffineTransform(scaleX: 10, y: 10)
-        let scaledCIImage = outputCIImage.transformed(by: transform)
-
-        guard let cgImage = context.createCGImage(scaledCIImage, from: scaledCIImage.extent) else {
-            return nil
-        }
-
-        return UIImage(cgImage: cgImage)
     }
 }
 

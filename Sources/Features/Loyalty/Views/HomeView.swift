@@ -54,6 +54,7 @@ public struct HomeView: View {
     }
 }
 
+#if DEBUG
 #Preview("Home - Active Card") {
     let mockAuth = MockAuthService(
         initialUser: UserProfile(
@@ -109,3 +110,4 @@ public struct HomeView: View {
 
     return HomeView(viewModel: viewModel)
 }
+#endif

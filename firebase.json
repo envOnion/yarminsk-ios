@@ -1,0 +1,10 @@
+{
+  "database": {
+    "rules": "Configuration/Firebase/database.rules.json"
+  },
+  "emulators": {
+    "database": { "port": 19000 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

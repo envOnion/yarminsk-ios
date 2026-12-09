@@ -6,7 +6,6 @@ public struct EntryView: View {
     public var onSignUp: (() -> Void)?
 
     @EnvironmentObject private var router: AppRouter
-    @State private var isPrivacyPolicyPresented: Bool = false
 
     public init(
         onSignIn: (() -> Void)? = nil,
@@ -57,24 +56,10 @@ public struct EntryView: View {
 
                 Spacer(minLength: 24)
 
-                // Privacy Policy Footer
-                Button(action: {
-                    isPrivacyPolicyPresented = true
-                }) {
-                    Text("Ознакомиться с политикой конфиденциальности")
-                        .font(.yarBodyXSRegular)
-                        .foregroundColor(.yarSubject40)
-                        .multilineTextAlignment(.center)
-                        .underline()
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 24)
-                }
-                .buttonStyle(.plain)
-                .padding(.bottom, 16)
+                PolicyLinksView()
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 16)
             }
-        }
-        .sheet(isPresented: $isPrivacyPolicyPresented) {
-            PrivacyPolicyView()
         }
     }
 

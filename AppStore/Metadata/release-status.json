@@ -1,12 +1,12 @@
 {
-  "checkedAt": "2026-10-09T21:14:40.933115+00:00",
+  "checkedAt": "2026-10-24T04:05:57.760402+03:00",
   "appStoreAppId": "6821147058",
   "teamId": "2W876M34X7",
   "bundleId": "by.yarminsk.app",
   "version": "1.0",
-  "newBuild": "1",
+  "newBuild": "2",
   "appStoreConnectStatus": "Waiting for Review",
-  "selectedBuild": "1.0 (1)",
+  "selectedBuild": "1.0 (2)",
   "newBuildUploaded": true,
   "submittedForReview": true,
   "released": false,
@@ -22,9 +22,9 @@
     "Age rating questionnaire"
   ],
   "screenshots": {
-    "iPhoneDynamicIslandMedium": 4,
-    "iPhoneDynamicIslandLarge": 4,
-    "iPad13": 4
+    "iPhoneDynamicIslandMedium": 5,
+    "iPhoneDynamicIslandLarge": 5,
+    "iPad13": 5
   },
   "appIcon": {
     "path": "Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
@@ -53,7 +53,7 @@
   },
   "uploadFailure": [],
   "nextSteps": [
-    "Await Apple App Review. Automatic release is enabled after approval."
+    "Await Apple App Review. Automatic release remains enabled after approval."
   ],
   "openBusinessQuestion": "Confirm the actual loyalty discount scope before claiming that it only applies to food and non-alcoholic drinks. Previous Apple rejection explicitly included tobacco-related concept/content under 1.4.3.",
   "providerVerificationLimit": "Live Firebase deletion test used email/password. Apple and Google interactive sign-in and Apple revocation were not validated end-to-end in this release session.",
@@ -67,7 +67,7 @@
     "appStoreConnectStatus": "Removed",
     "removedFromAllRegions": true
   },
-  "submissionId": "a3f7b15a-28dd-4284-bf03-5515951c7c22",
+  "submissionId": "d5efa317-09e8-4f42-853b-5f6d361404f7",
   "automaticReleaseAfterApproval": true,
   "availableRegions": [
     "Belarus",
@@ -88,5 +88,120 @@
     "Turkmenistan",
     "Ukraine",
     "Uzbekistan"
-  ]
+  ],
+  "historicalSubmissionSnapshot": false,
+  "localRemediation": {
+    "checkedAt": "2026-10-24T03:42:07.454161+03:00",
+    "version": "1.0",
+    "build": "2",
+    "archive": "build/AppStore/YarMinsk-readiness-fixes.xcarchive",
+    "signedArchive": "passed",
+    "codeSignatureVerification": "passed",
+    "uploaded": true,
+    "submitted": true,
+    "firebaseRules": {
+      "projectId": "yarkalyan-6bbef",
+      "instance": "yarkalyan-6bbef-default-rtdb",
+      "deployed": true,
+      "readBackMatchesRepository": true,
+      "path": "Configuration/Firebase/database.rules.json",
+      "sha256": "19771f8fff878733d53c982253d833184dfda9ef2be5a1a380fa94d17338ef51",
+      "emulatorTestsPassed": 21,
+      "liveSecurityChecksPassed": 17,
+      "temporarySecurityAccountsCleanedUp": 2
+    },
+    "appTests": {
+      "unitTestsPassed": 57,
+      "liveFirebaseSDKTestsPassed": 1,
+      "failures": 0,
+      "liveAccountAndCardDeletion": "passed",
+      "temporarySDKAccountCleanedUp": true,
+      "optInLiveTestSkippedInLatestUnitRun": true,
+      "latestUnitRunFailures": 0
+    },
+    "policies": {
+      "separateInAppPages": true,
+      "publicPagesDeployed": true,
+      "privacyUrl": "https://yarminsk-app-support.web.app/privacy.html",
+      "confidentialityUrl": "https://yarminsk-app-support.web.app/confidentiality.html",
+      "httpStatus": 200,
+      "generatedPagesMatchJSON": true,
+      "operatorLanguageNoticeRemoved": true,
+      "confidentialityLanguage": "ru",
+      "confidentialitySectionsTranslated": 10,
+      "publishedPageMatchesRepository": true
+    },
+    "fixes": [
+      "UID-scoped loyalty state and stale-response rejection",
+      "Bounded finite discounts and safe display formatting",
+      "Visible card load errors and retry",
+      "Map loading, timeout, retry and reconnect recovery",
+      "Read-only loyalty form email",
+      "Shared QR context and bounded bitmap cache outside SwiftUI body",
+      "Keyboard dismissal and accessible input labels",
+      "Password recovery without account enumeration",
+      "Fail-closed Firebase startup without mock authentication or local-card fallback",
+      "Mock services and dependent previews excluded from Release",
+      "Russian translation of all 10 operator confidentiality policy sections"
+    ],
+    "releaseServices": {
+      "mockFallbackRemoved": true,
+      "mockViewInitializerDefaultsRemoved": true,
+      "mockServicesDebugOnly": true,
+      "missingConfigurationShowsError": true,
+      "configurationTestsPassed": 4,
+      "matchingReleaseDSYMChecked": true,
+      "mockServiceSymbolsAbsent": true,
+      "realFirebaseServiceSymbolsPresent": true,
+      "verificationScript": "scripts/verify_release_services.py"
+    },
+    "uploadedAndSubmittedAt": "2026-10-24T03:51:02.639431+03:00",
+    "lastSubmittedAt": "2026-10-24T04:05:57.760402+03:00"
+  },
+  "resubmission": {
+    "verifiedAt": "2026-10-24T04:05:57.760402+03:00",
+    "version": "1.0",
+    "build": "2",
+    "archive": "build/AppStore/YarMinsk-readiness-fixes.xcarchive",
+    "uploadSucceeded": true,
+    "uploadLog": "/tmp/yarminsk-build-2-upload.log",
+    "selectedBuildVerifiedInUI": "1.0 (2)",
+    "statusVerifiedInUI": "Waiting for Review",
+    "submissionId": "d5efa317-09e8-4f42-853b-5f6d361404f7",
+    "url": "https://appstoreconnect.apple.com/apps/6821147058/distribution/reviewsubmissions/details/d5efa317-09e8-4f42-853b-5f6d361404f7",
+    "reviewNotesChanged": false,
+    "reviewNotesEmpty": true,
+    "reviewReplySent": false
+  },
+  "screenshotUpdate": {
+    "verifiedAt": "2026-10-24T04:05:57.760402+03:00",
+    "previousSubmissionId": "a3f7b15a-28dd-4284-bf03-5515951c7c22",
+    "submissionId": "d5efa317-09e8-4f42-853b-5f6d361404f7",
+    "version": "1.0",
+    "build": "2",
+    "statusVerifiedInUI": "Waiting for Review",
+    "screenshotCountsVerifiedInUI": {
+      "iPhoneDynamicIslandMedium": 5,
+      "iPhoneDynamicIslandLarge": 5,
+      "iPad13": 5
+    },
+    "notesEmptyAndUnchanged": true,
+    "captureSource": "Running Release app with real Firebase authentication and an isolated temporary 10% card",
+    "qrDecodingPassedForAllThreeSizes": true,
+    "temporaryAccountAndCardDeleted": true,
+    "files": [
+      {
+        "path": "AppStore/Screenshots/iPad/05-loyalty-card.png",
+        "sha256": "2381d754584807e98d9b8190bfd6e96850e3ca190274e1c36c2a09b1b448a09c"
+      },
+      {
+        "path": "AppStore/Screenshots/iPhone/05-loyalty-card.png",
+        "sha256": "0bfba843d11f1e880b332805b4f9ea1bbe3ccd14a353bbc98e0befa26c600305"
+      },
+      {
+        "path": "AppStore/Screenshots/iPhone-6.3/05-loyalty-card.png",
+        "sha256": "8b0558bff1787c292ad3215a7e26c27cae4af7b9e57f4820860303f288aa0002"
+      }
+    ]
+  }
 }

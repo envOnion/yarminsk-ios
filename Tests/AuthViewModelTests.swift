@@ -82,6 +82,117 @@ final class AuthViewModelTests: XCTestCase {
         XCTAssertFalse(model.isLoading)
     }
 
+    func testPasswordResetRejectsInvalidEmailWithoutContactingService() async {
+        let service = RecordingAuthService()
+        let model = AuthViewModel(authService: service, sessionStorage: TestSessionStorage())
+        model.email = "not-an-email"
+        let succeeded = await model.sendPasswordReset()
+        XCTAssertFalse(succeeded)
+        XCTAssertEqual(model.errorMessage, "Введите корректный адрес электронной почты")
+        XCTAssertNil(service.passwordResetEmail)
+        XCTAssertNil(model.passwordResetMessage)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertFalse(model.isResettingPassword)
+    }
+
+    func testPasswordResetUsesNormalizedEmailAndDoesNotAuthenticate() async {
+        let service = RecordingAuthService()
+        let storage = TestSessionStorage()
+        let model = AuthViewModel(authService: service, sessionStorage: storage)
+        model.email = " guest@example.com \n"
+        model.password = "entered-password"
+        let succeeded = await model.sendPasswordReset()
+        XCTAssertTrue(succeeded)
+        XCTAssertEqual(service.passwordResetEmail, "guest@example.com")
+        XCTAssertTrue(model.passwordResetMessage?.hasPrefix("Если аккаунт с этим email существует") == true)
+        XCTAssertNil(model.errorMessage)
+        XCTAssertFalse(model.isAuthenticated)
+        XCTAssertNil(model.currentUser)
+        XCTAssertNil(storage.getToken())
+        XCTAssertEqual(model.password, "entered-password")
+        XCTAssertFalse(model.isLoading)
+        XCTAssertFalse(model.isResettingPassword)
+    }
+
+    func testPasswordResetNetworkFailureCanBeRetried() async {
+        let service = RecordingAuthService()
+        service.error = AuthServiceError.underlying("Проверьте подключение к интернету")
+        let model = AuthViewModel(authService: service, sessionStorage: TestSessionStorage())
+        model.email = "guest@example.com"
+        let failed = await model.sendPasswordReset()
+        XCTAssertFalse(failed)
+        XCTAssertEqual(model.errorMessage, "Проверьте подключение к интернету")
+        XCTAssertNil(model.passwordResetMessage)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertFalse(model.isResettingPassword)
+        service.error = nil
+        let retried = await model.sendPasswordReset()
+        XCTAssertTrue(retried)
+        XCTAssertNil(model.errorMessage)
+        XCTAssertNotNil(model.passwordResetMessage)
+    }
+
+    func testPasswordResetBlocksDuplicateResetAndConcurrentAuthentication() async {
+        let gate = AuthOperationGate()
+        let service = RecordingAuthService()
+        service.beforePasswordReset = { await gate.pause() }
+        let provider = TestSocialSignInProvider()
+        let model = AuthViewModel(authService: service, sessionStorage: TestSessionStorage(), socialSignInProvider: provider)
+        model.email = "guest@example.com"
+        model.password = "valid-password"
+        let first = Task { await model.sendPasswordReset() }
+        await gate.waitUntilStarted()
+        XCTAssertTrue(model.isLoading)
+        XCTAssertTrue(model.isResettingPassword)
+        let duplicate = await model.sendPasswordReset()
+        let signIn = await model.signInWithEmail()
+        let signUp = await model.signUpWithEmail()
+        let apple = await model.signInWithApple()
+        let google = await model.signInWithGoogle()
+        XCTAssertFalse(duplicate)
+        XCTAssertFalse(signIn)
+        XCTAssertFalse(signUp)
+        XCTAssertFalse(apple)
+        XCTAssertFalse(google)
+        XCTAssertEqual(service.passwordResetCount, 1)
+        XCTAssertNil(service.lastPassword)
+        XCTAssertNil(service.appleIDToken)
+        XCTAssertNil(service.googleIDToken)
+        await gate.resume()
+        let succeeded = await first.value
+        XCTAssertTrue(succeeded)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertFalse(model.isResettingPassword)
+    }
+
+    func testAuthenticationInProgressBlocksPasswordReset() async {
+        let gate = AuthOperationGate()
+        let service = RecordingAuthService()
+        service.beforeSignIn = { await gate.pause() }
+        let model = AuthViewModel(authService: service, sessionStorage: TestSessionStorage())
+        model.email = "guest@example.com"
+        model.password = "valid-password"
+        let authentication = Task { await model.signInWithEmail() }
+        await gate.waitUntilStarted()
+        let reset = await model.sendPasswordReset()
+        XCTAssertFalse(reset)
+        XCTAssertNil(service.passwordResetEmail)
+        XCTAssertFalse(model.isResettingPassword)
+        await gate.resume()
+        let succeeded = await authentication.value
+        XCTAssertTrue(succeeded)
+        XCTAssertTrue(model.isAuthenticated)
+    }
+
+    func testFirebasePasswordResetDoesNotRevealMissingAccounts() {
+        let notFound = NSError(domain: AuthErrors.domain, code: AuthErrorCode.userNotFound.rawValue)
+        XCTAssertNil(FirebaseAuthService.localizedPasswordResetError(notFound))
+        let network = NSError(domain: AuthErrors.domain, code: AuthErrorCode.networkError.rawValue)
+        XCTAssertTrue(FirebaseAuthService.localizedPasswordResetError(network)?.localizedDescription.contains("интернет") == true)
+        let invalidEmail = NSError(domain: AuthErrors.domain, code: AuthErrorCode.invalidEmail.rawValue)
+        XCTAssertEqual(FirebaseAuthService.localizedPasswordResetError(invalidEmail)?.localizedDescription, "Введите корректный адрес электронной почты")
+    }
+
     func testAppleNonceIsRandomAndHasCorrectSHA256Challenge() throws {
         let first = try SocialSignInProvider.randomNonce()
         let second = try SocialSignInProvider.randomNonce()
@@ -128,13 +239,24 @@ private final class RecordingAuthService: AuthServiceProtocol, @unchecked Sendab
     var googleAccessToken: String?
     var appleIDToken: String?
     var appleNonce: String?
+    var passwordResetEmail: String?
+    var passwordResetCount = 0
+    var beforePasswordReset: (@Sendable () async -> Void)?
+    var beforeSignIn: (@Sendable () async -> Void)?
     func currentUser() -> UserProfile? { profile }
     func observeAuthState() -> AsyncStream<UserProfile?> { AsyncStream { $0.yield(profile) } }
     func signInWithEmail(email: String, password: String) async throws -> UserProfile {
         lastPassword = password
+        await beforeSignIn?()
         return try result(email: email)
     }
     func signUpWithEmail(email: String, password: String) async throws -> UserProfile { try result(email: email) }
+    func sendPasswordReset(email: String) async throws {
+        passwordResetEmail = email
+        passwordResetCount += 1
+        await beforePasswordReset?()
+        if let error { throw error }
+    }
     func signInWithApple(idToken: String, rawNonce: String, fullName: PersonNameComponents?) async throws -> UserProfile {
         appleIDToken = idToken
         appleNonce = rawNonce
@@ -155,5 +277,31 @@ private final class RecordingAuthService: AuthServiceProtocol, @unchecked Sendab
         let user = UserProfile(id: "test-user", name: "", lastName: "", email: email, phone: "")
         profile = user
         return user
+    }
+}
+
+private actor AuthOperationGate {
+    private var started = false
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    private var completion: CheckedContinuation<Void, Never>?
+
+    func pause() async {
+        guard !started else { return }
+        await withCheckedContinuation { continuation in
+            completion = continuation
+            started = true
+            startWaiters.forEach { $0.resume() }
+            startWaiters.removeAll()
+        }
+    }
+
+    func waitUntilStarted() async {
+        guard !started else { return }
+        await withCheckedContinuation { startWaiters.append($0) }
+    }
+
+    func resume() {
+        completion?.resume()
+        completion = nil
     }
 }

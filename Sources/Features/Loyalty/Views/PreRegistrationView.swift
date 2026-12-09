@@ -8,9 +8,7 @@ public struct PreRegistrationView: View {
     @State private var lastName: String = ""
     @State private var phone: String = ""
     @State private var isPhoneValid: Bool = false
-    @State private var email: String = ""
     @State private var isAgreed: Bool = false
-    @State private var showPrivacy = false
 
     public init(viewModel: LoyaltyViewModel) {
         self.viewModel = viewModel
@@ -79,15 +77,17 @@ public struct PreRegistrationView: View {
                         isValid: $isPhoneValid
                     )
 
-                    // Email field (prefilled from profile)
-                    YarTextField(
-                        placeholder: "example@mail.com",
-                        title: "Электронная почта",
-                        text: $email,
-                        keyboardType: .emailAddress,
-                        textContentType: .emailAddress,
-                        autocapitalization: .never
-                    )
+                    // The authenticated email is informational; this form cannot change it.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("ЭЛЕКТРОННАЯ ПОЧТА")
+                            .font(.yarBodyXSMedium)
+                            .foregroundColor(.yarSubject40)
+                        Text(viewModel.profile.map { $0.email.isEmpty ? "Не указана" : $0.email } ?? "Не указана")
+                            .font(.yarBodySRegular)
+                            .foregroundColor(.yarSubject00)
+                            .textSelection(.enabled)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 // Privacy agreement checkbox
@@ -96,9 +96,7 @@ public struct PreRegistrationView: View {
                     isChecked: $isAgreed
                 )
                 .padding(.vertical, 4)
-                Button("Политика конфиденциальности") { showPrivacy = true }
-                    .font(.yarBodyXSRegular)
-                    .foregroundColor(.yarSubject40)
+                PolicyLinksView(alignment: .leading)
 
                 // Error message banner
                 if let errorMessage = viewModel.errorMessage, !errorMessage.isEmpty {
@@ -128,8 +126,8 @@ public struct PreRegistrationView: View {
             }
             .padding(.horizontal, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(Color.yarSubject95.ignoresSafeArea())
-        .sheet(isPresented: $showPrivacy) { PrivacyPolicyView() }
         .onAppear {
             prefillUserData()
         }
@@ -142,9 +140,6 @@ public struct PreRegistrationView: View {
 
     private func prefillUserData() {
         if let currentProfile = viewModel.profile {
-            if email.isEmpty {
-                email = currentProfile.email
-            }
             if firstName.isEmpty {
                 firstName = currentProfile.name
             }
@@ -158,6 +153,7 @@ public struct PreRegistrationView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     let mockAuth = MockAuthService(
         initialUser: UserProfile(
@@ -178,3 +174,4 @@ public struct PreRegistrationView: View {
 
     return PreRegistrationView(viewModel: viewModel)
 }
+#endif

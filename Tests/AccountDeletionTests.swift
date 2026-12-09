@@ -119,6 +119,7 @@ private final class DeletionAuthService: AuthServiceProtocol, @unchecked Sendabl
     func observeAuthState() -> AsyncStream<UserProfile?> { AsyncStream { $0.yield(profile) } }
     func signInWithEmail(email: String, password: String) async throws -> UserProfile { throw AuthServiceError.cancelled }
     func signUpWithEmail(email: String, password: String) async throws -> UserProfile { throw AuthServiceError.cancelled }
+    func sendPasswordReset(email: String) async throws { throw AuthServiceError.cancelled }
     func signInWithApple(idToken: String, rawNonce: String, fullName: PersonNameComponents?) async throws -> UserProfile { throw AuthServiceError.cancelled }
     func signInWithGoogle(idToken: String, accessToken: String) async throws -> UserProfile { throw AuthServiceError.cancelled }
     func updateProfile(name: String, lastName: String, phone: String) async throws -> UserProfile { throw AuthServiceError.cancelled }

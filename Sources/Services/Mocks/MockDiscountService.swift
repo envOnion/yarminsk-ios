@@ -1,6 +1,7 @@
+#if DEBUG
 import Foundation
 
-/// In-memory mock implementation of `DiscountServiceProtocol` for testing, previews, and offline operation.
+/// In-memory mock implementation of `DiscountServiceProtocol` for Debug tests and previews only.
 public final class MockDiscountService: DiscountServiceProtocol, @unchecked Sendable {
     private let lock = NSLock()
     private var cardsByUserId: [String: DiscountCard] = [:]
@@ -54,3 +55,4 @@ public final class MockDiscountService: DiscountServiceProtocol, @unchecked Send
         }
     }
 }
+#endif

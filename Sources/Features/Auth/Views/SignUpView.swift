@@ -19,17 +19,6 @@ public struct SignUpView: View {
         self.onSuccess = onSuccess
     }
 
-    public init(
-        authService: AuthServiceProtocol = MockAuthService(),
-        sessionStorage: SessionStorageProtocol = KeychainSessionStorage(),
-        onBack: (() -> Void)? = nil,
-        onSuccess: (() -> Void)? = nil
-    ) {
-        self.viewModel = AuthViewModel(authService: authService, sessionStorage: sessionStorage)
-        self.onBack = onBack
-        self.onSuccess = onSuccess
-    }
-
     private var emailValidationMessage: String? {
         if !viewModel.email.isEmpty && !viewModel.isEmailValid {
             return "Некорректный формат email"
@@ -95,6 +84,8 @@ public struct SignUpView: View {
                         .disabled(!viewModel.isFormValid || viewModel.isLoading)
                         .padding(.top, 8)
 
+                        PolicyLinksView()
+
                         // Divider with "ИЛИ"
                         orDivider
 
@@ -144,6 +135,7 @@ public struct SignUpView: View {
                     .padding(.top, 16)
                     .padding(.bottom, 32)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
         }
         .preferredColorScheme(.dark)
@@ -299,6 +291,7 @@ public struct SignUpView: View {
 
 // MARK: - Previews
 
+#if DEBUG
 #Preview("SignUpView Default") {
     let mockAuth = MockAuthService()
     let mockStorage = KeychainSessionStorage()
@@ -328,3 +321,4 @@ public struct SignUpView: View {
     return SignUpView(viewModel: vm)
         .environmentObject(AppRouter())
 }
+#endif

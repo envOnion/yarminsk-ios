@@ -1,6 +1,7 @@
+#if DEBUG
 import Foundation
 
-/// In-memory mock implementation of `AuthServiceProtocol` for testing, previews, and offline operation.
+/// In-memory mock implementation of `AuthServiceProtocol` for Debug tests and previews only.
 public final class MockAuthService: AuthServiceProtocol, @unchecked Sendable {
     private let lock = NSLock()
     private var currentProfile: UserProfile?
@@ -87,6 +88,13 @@ public final class MockAuthService: AuthServiceProtocol, @unchecked Sendable {
 
         updateCurrentProfile(profile)
         return profile
+    }
+
+    public func sendPasswordReset(email: String) async throws {
+        guard ValidationRules.isValidEmail(email) else {
+            throw AuthServiceError.invalidInput("Введите корректный адрес электронной почты")
+        }
+        try await applyDelay()
     }
 
     public func signInWithApple(
@@ -190,3 +198,4 @@ public final class MockAuthService: AuthServiceProtocol, @unchecked Sendable {
         }
     }
 }
+#endif

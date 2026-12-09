@@ -19,17 +19,6 @@ public struct SignInView: View {
         self.onSuccess = onSuccess
     }
 
-    public init(
-        authService: AuthServiceProtocol = MockAuthService(),
-        sessionStorage: SessionStorageProtocol = KeychainSessionStorage(),
-        onBack: (() -> Void)? = nil,
-        onSuccess: (() -> Void)? = nil
-    ) {
-        self.viewModel = AuthViewModel(authService: authService, sessionStorage: sessionStorage)
-        self.onBack = onBack
-        self.onSuccess = onSuccess
-    }
-
     private var emailValidationMessage: String? {
         if !viewModel.email.isEmpty && !viewModel.isEmailValid {
             return "Некорректный формат email"
@@ -82,9 +71,37 @@ public struct SignInView: View {
                             )
                         }
                         .padding(.top, 16)
+                        .disabled(viewModel.isLoading)
+
+                        VStack(spacing: 12) {
+                            Button {
+                                Task { await viewModel.sendPasswordReset() }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    if viewModel.isResettingPassword {
+                                        ProgressView().tint(.yarSecondary)
+                                    }
+                                    Text(viewModel.isResettingPassword ? "ОТПРАВЛЯЕМ ПИСЬМО…" : "ЗАБЫЛИ ПАРОЛЬ?")
+                                        .font(.yarBodyXSBold)
+                                }
+                                .foregroundColor(.yarSecondary)
+                                .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(viewModel.isLoading)
+                            .accessibilityIdentifier("auth.resetPassword")
+
+                            if let message = viewModel.passwordResetMessage {
+                                Text(message)
+                                    .font(.yarBodySRegular)
+                                    .foregroundColor(.yarSubject20)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("auth.resetPassword.success")
+                            }
+                        }
 
                         // Action Button
-                        PrimaryButton("ВОЙТИ", isLoading: viewModel.isLoading) {
+                        PrimaryButton("ВОЙТИ", isLoading: viewModel.isLoading && !viewModel.isResettingPassword) {
                             Task {
                                 if await viewModel.signInWithEmail() {
                                     if let onSuccess {
@@ -119,6 +136,7 @@ public struct SignInView: View {
                     .padding(.top, 16)
                     .padding(.bottom, 32)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
         }
         .preferredColorScheme(.dark)
@@ -210,6 +228,7 @@ public struct SignInView: View {
 
 // MARK: - Previews
 
+#if DEBUG
 #Preview("SignInView Default") {
     let mockAuth = MockAuthService()
     let mockStorage = KeychainSessionStorage()
@@ -239,3 +258,4 @@ public struct SignInView: View {
     return SignInView(viewModel: vm)
         .environmentObject(AppRouter())
 }
+#endif

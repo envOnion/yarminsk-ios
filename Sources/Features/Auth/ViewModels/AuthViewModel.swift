@@ -12,6 +12,8 @@ public final class AuthViewModel: ObservableObject {
     @Published public var password: String = ""
     @Published public var errorMessage: String? = nil
     @Published public var isLoading: Bool = false
+    @Published public private(set) var isResettingPassword: Bool = false
+    @Published public private(set) var passwordResetMessage: String?
     @Published public private(set) var isAuthenticated: Bool = false
     @Published public private(set) var currentUser: UserProfile? = nil
 
@@ -82,6 +84,36 @@ public final class AuthViewModel: ObservableObject {
     }
 
     @discardableResult
+    public func sendPasswordReset() async -> Bool {
+        guard !isLoading else { return false }
+        errorMessage = nil
+        passwordResetMessage = nil
+        guard isEmailValid else {
+            errorMessage = "Введите корректный адрес электронной почты"
+            return false
+        }
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        isLoading = true
+        isResettingPassword = true
+        defer {
+            isResettingPassword = false
+            isLoading = false
+        }
+        do {
+            try await authService.sendPasswordReset(email: normalizedEmail)
+            passwordResetMessage = "Если аккаунт с этим email существует, на него отправлено письмо для восстановления пароля. Проверьте входящие и папку «Спам»."
+            return true
+        } catch is CancellationError {
+            return false
+        } catch AuthServiceError.cancelled {
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    @discardableResult
     public func signInWithApple() async -> Bool {
         await authenticate {
             let tokens = try await self.socialSignInProvider.signInWithApple()
@@ -124,12 +156,14 @@ public final class AuthViewModel: ObservableObject {
         email = ""
         password = ""
         errorMessage = nil
+        passwordResetMessage = nil
     }
 
     private func authenticate(_ action: () async throws -> UserProfile) async -> Bool {
         guard !isLoading else { return false }
         isLoading = true
         errorMessage = nil
+        passwordResetMessage = nil
         defer { isLoading = false }
         do {
             let profile = try await action()

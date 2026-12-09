@@ -5,6 +5,7 @@ public protocol AuthServiceProtocol: Sendable {
     func observeAuthState() -> AsyncStream<UserProfile?>
     func signInWithEmail(email: String, password: String) async throws -> UserProfile
     func signUpWithEmail(email: String, password: String) async throws -> UserProfile
+    func sendPasswordReset(email: String) async throws
     func signInWithApple(idToken: String, rawNonce: String, fullName: PersonNameComponents?) async throws -> UserProfile
     func signInWithGoogle(idToken: String, accessToken: String) async throws -> UserProfile
     func updateProfile(name: String, lastName: String, phone: String) async throws -> UserProfile

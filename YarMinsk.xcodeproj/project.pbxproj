@@ -8,16 +8,21 @@
 
 /* Begin PBXBuildFile section */
 		012EF79C3660F001B05A5C54 /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13994E828A06B033BB5C43D /* PrimaryButton.swift */; };
+		02A627A4C41674EFCB6065D7 /* QRCodeRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0AF4446DE91CC1E7BA23FE2 /* QRCodeRenderer.swift */; };
+		06D1C65271D937227091E68B /* FirebaseConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07469F66A5A3F738B66EC99 /* FirebaseConfigurationTests.swift */; };
 		0AA281065EF3046B0866164A /* ShimmerModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807D5F29E9C16FEAC8DE1738 /* ShimmerModifier.swift */; };
 		121D310077581760BDA55F4A /* MockAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E988D53665FC15D8287DB7 /* MockAuthService.swift */; };
+		14669DB78C9EF66551B5C61C /* MapLoadStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBF858B3E1919C18E621BA04 /* MapLoadStateTests.swift */; };
 		14C9435748CEB50C707826F8 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 30BEF03D29349FD52325AE34 /* FirebaseDatabase */; };
 		14DA66F37BAD9BE4B7B864B3 /* AuthViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 241725557CED92F7F7A7BD14 /* AuthViewModelTests.swift */; };
 		16E5C31C4BD53C4811EC337D /* eyeHide.svg in Resources */ = {isa = PBXBuildFile; fileRef = 268EAD9848FE22E410BF3913 /* eyeHide.svg */; };
 		18BFCA3A98C3BBB4FBAE062F /* DiscountCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98EA1EC6E7B7F9F816DE99B6 /* DiscountCardView.swift */; };
+		1938E30864B2D8CAB1CEED43 /* DiscountCardDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C34862762FB73BB1FA80D13C /* DiscountCardDataTests.swift */; };
 		1B2D9F11958E7E00B5E06403 /* FirebaseAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1329AB6925C3C20827BD181F /* FirebaseAuthService.swift */; };
 		1F5C3E6D064CAD52205DDEAA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 299A57ACFF81A20ECBA141C1 /* Assets.xcassets */; };
 		20EA99B133134B41AEBDC855 /* YarLogoEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27BAAE2F53E0339D86231552 /* YarLogoEmblem.swift */; };
 		28135F7F63C6E16DD90BC3DF /* AuthSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D870F9EDB10A8B8374F6A71C /* AuthSession.swift */; };
+		281CCFA52256A5B7F277632E /* LoyaltyViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D57463CCC808950DEC9EE84E /* LoyaltyViewModelTests.swift */; };
 		286B374FD35299AA6B8E580B /* googleLogo.svg in Resources */ = {isa = PBXBuildFile; fileRef = 341487006BC0305DAC642308 /* googleLogo.svg */; };
 		29A3C080486377435FF56C26 /* SocialSignInProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F55F12A27B64D8D73928BB14 /* SocialSignInProvider.swift */; };
 		29C05F273E5A378D19DA84C4 /* eyeOpen.svg in Resources */ = {isa = PBXBuildFile; fileRef = C2DFD908CA726591DB35FAC7 /* eyeOpen.svg */; };
@@ -34,6 +39,7 @@
 		4E9DD740086AD6B44A4326C0 /* VenueContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCACC77790E791CA32EE0527 /* VenueContent.swift */; };
 		541FB7BD30E2E76CD34B605E /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F801912C5AC2237F3A1FCDA6 /* MenuView.swift */; };
 		5E73B9CAAC37A1E1DCDF5F08 /* Oswald-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 81FBEB661FB10C6E83E4E2C0 /* Oswald-SemiBold.ttf */; };
+		5F9A0FC60E7F001CF06754A3 /* QRCodeRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33BC59457DF6C1F9C4835F5 /* QRCodeRendererTests.swift */; };
 		60BC2D0369453E2173B16851 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ECB2947856524734970F6CD /* AppRouter.swift */; };
 		650C5A562F699972FA9C868B /* ValidationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DC0F41E91B8C4EF772D1B1 /* ValidationRules.swift */; };
 		6BFDB1A47B897E6485C9A06A /* burgerMenu.svg in Resources */ = {isa = PBXBuildFile; fileRef = 752B830934989F45D4BEF7C8 /* burgerMenu.svg */; };
@@ -63,8 +69,10 @@
 		BFC1A23E1F750EFCD79D62D8 /* GuestHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 136E442287439AE8E56BFC12 /* GuestHomeView.swift */; };
 		C0947FDF1DA2A0105F053ACD /* menu.json in Resources */ = {isa = PBXBuildFile; fileRef = 844E4B112862CCB25F84D87B /* menu.json */; };
 		C754C292F853B357B8AC99C1 /* HomeDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC54CF4201DFAC68CF39ADCA /* HomeDrawer.swift */; };
+		C7CC2552A2C1A36C71B39107 /* FirebaseConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 958D58350FB45CBA73EE9C80 /* FirebaseConfiguration.swift */; };
 		C81DD5CCE6119B57E990B0C8 /* FirebaseDiscountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 061BFAAA59CB321B9C1D2EC6 /* FirebaseDiscountService.swift */; };
 		CD04D2A3E7C4E89705AE7CFE /* PreRegistrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17F616F6FA461DC9D35F6E0F /* PreRegistrationView.swift */; };
+		D06A8647A4B1D2713C85D4A5 /* MapLoadState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D8603AE8EB1D43D2F1A0856 /* MapLoadState.swift */; };
 		D3DF15F81ADC8D0D6409EC39 /* Oswald-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7A727233AC55B2D79ED1F58 /* Oswald-ExtraLight.ttf */; };
 		D580EC632489B3372C504CCE /* profileCircle.svg in Resources */ = {isa = PBXBuildFile; fileRef = 034CFA821A9AB606FEB6086B /* profileCircle.svg */; };
 		D71FACFE3466EBB5347C8C3A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = EFDC2668F9687EEA23C40700 /* GoogleService-Info.plist */; };
@@ -72,6 +80,7 @@
 		D951DF39C2B51B8E2FC32F26 /* AccountDeletionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CDC3FCDE8BC89B217666624 /* AccountDeletionViewModel.swift */; };
 		DA65CF187245E74DED6038F6 /* YarAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A947D59A6BDCDD19D4AABC /* YarAlertView.swift */; };
 		E359CFC918DFE2842892ACB9 /* Oswald-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 05F83DBC0793D2510F2B3024 /* Oswald-Regular.ttf */; };
+		E48BC724E4ABA821DD6587A1 /* PolicyLinksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D883EFE9740A32C3F2B5115 /* PolicyLinksView.swift */; };
 		E75284B5F5941CCE0084B52F /* privacy-policy.json in Resources */ = {isa = PBXBuildFile; fileRef = FB6957696414FD8944886164 /* privacy-policy.json */; };
 		E8440A8330AE3E70A0B4165B /* AccountDeletionCredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = 853FE08D2150CCAE4BBA7C44 /* AccountDeletionCredential.swift */; };
 		E9294A76C2A7A79FF3D5E000 /* HomeAppBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E136B4029017F950DAD1853 /* HomeAppBar.swift */; };
@@ -113,6 +122,7 @@
 		293089D9AA2E9125574DD165 /* Color+Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Theme.swift"; sourceTree = "<group>"; };
 		299A57ACFF81A20ECBA141C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		29FE3EFF8C87081ABE935077 /* AccountDeletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionView.swift; sourceTree = "<group>"; };
+		2D8603AE8EB1D43D2F1A0856 /* MapLoadState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLoadState.swift; sourceTree = "<group>"; };
 		341487006BC0305DAC642308 /* googleLogo.svg */ = {isa = PBXFileReference; path = googleLogo.svg; sourceTree = "<group>"; };
 		397C58D668F2746F183682ED /* MockDiscountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockDiscountService.swift; sourceTree = "<group>"; };
 		3BAAFB059BEFF137D809D1DD /* app-privacy.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "app-privacy.json"; sourceTree = "<group>"; };
@@ -129,6 +139,7 @@
 		60478E4E8B14917537C640BB /* DiscountTier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscountTier.swift; sourceTree = "<group>"; };
 		6546272F492525A0855A1EC9 /* backArrow.svg */ = {isa = PBXFileReference; path = backArrow.svg; sourceTree = "<group>"; };
 		677E1CEA14CB63C996F30890 /* FirebaseLiveAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseLiveAuthTests.swift; sourceTree = "<group>"; };
+		6D883EFE9740A32C3F2B5115 /* PolicyLinksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolicyLinksView.swift; sourceTree = "<group>"; };
 		752B830934989F45D4BEF7C8 /* burgerMenu.svg */ = {isa = PBXFileReference; path = burgerMenu.svg; sourceTree = "<group>"; };
 		7AAB10394575013EFC78E091 /* Font+Oswald.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Font+Oswald.swift"; sourceTree = "<group>"; };
 		7CDC3FCDE8BC89B217666624 /* AccountDeletionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionViewModel.swift; sourceTree = "<group>"; };
@@ -138,22 +149,29 @@
 		853FE08D2150CCAE4BBA7C44 /* AccountDeletionCredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionCredential.swift; sourceTree = "<group>"; };
 		85C0797D61EACD98E23C7CBB /* Oswald-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Oswald-Bold.ttf"; sourceTree = "<group>"; };
 		90A3DB30E9377D8C201A3E71 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		958D58350FB45CBA73EE9C80 /* FirebaseConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseConfiguration.swift; sourceTree = "<group>"; };
 		98EA1EC6E7B7F9F816DE99B6 /* DiscountCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscountCardView.swift; sourceTree = "<group>"; };
 		9957285AA70BC30A0B32FC2B /* AuthServiceError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthServiceError.swift; sourceTree = "<group>"; };
 		9F2064EF21330FC2622886F6 /* close.svg */ = {isa = PBXFileReference; path = close.svg; sourceTree = "<group>"; };
 		A0416574AD3692113FEAD0BF /* logo.svg */ = {isa = PBXFileReference; path = logo.svg; sourceTree = "<group>"; };
+		A33BC59457DF6C1F9C4835F5 /* QRCodeRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeRendererTests.swift; sourceTree = "<group>"; };
 		AF8659984B81F2B139523BBE /* AccountDeletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionTests.swift; sourceTree = "<group>"; };
+		B07469F66A5A3F738B66EC99 /* FirebaseConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseConfigurationTests.swift; sourceTree = "<group>"; };
 		B6C77F8F35CBC65EFA9BC458 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B84614424A6AAB083C0FFC6F /* QRCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeView.swift; sourceTree = "<group>"; };
 		B88BC716F046AE82471B84E3 /* YarMinsk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = YarMinsk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BDA0066F2179672C6975F2BA /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		C2DFD908CA726591DB35FAC7 /* eyeOpen.svg */ = {isa = PBXFileReference; path = eyeOpen.svg; sourceTree = "<group>"; };
+		C34862762FB73BB1FA80D13C /* DiscountCardDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscountCardDataTests.swift; sourceTree = "<group>"; };
 		C7A727233AC55B2D79ED1F58 /* Oswald-ExtraLight.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Oswald-ExtraLight.ttf"; sourceTree = "<group>"; };
 		C998B3BA0BABF75C6EBC3B67 /* EntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryView.swift; sourceTree = "<group>"; };
 		D27D67A30756A37E11DF0E6F /* KeychainSessionStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStorage.swift; sourceTree = "<group>"; };
+		D57463CCC808950DEC9EE84E /* LoyaltyViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoyaltyViewModelTests.swift; sourceTree = "<group>"; };
 		D870F9EDB10A8B8374F6A71C /* AuthSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSession.swift; sourceTree = "<group>"; };
 		DB80F6A3B0A60C664ABE30F7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		DBF858B3E1919C18E621BA04 /* MapLoadStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLoadStateTests.swift; sourceTree = "<group>"; };
 		DF0B46CAA83801DF9EC738CB /* VenueContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueContentTests.swift; sourceTree = "<group>"; };
+		E0AF4446DE91CC1E7BA23FE2 /* QRCodeRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeRenderer.swift; sourceTree = "<group>"; };
 		E13994E828A06B033BB5C43D /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
 		E947AA7C7F4B52A27BB4C4FF /* ServiceProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceProtocols.swift; sourceTree = "<group>"; };
 		EA09C1D4E92B0547AFC35AB9 /* DiscountCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscountCard.swift; sourceTree = "<group>"; };
@@ -198,6 +216,7 @@
 			children = (
 				29FE3EFF8C87081ABE935077 /* AccountDeletionView.swift */,
 				C998B3BA0BABF75C6EBC3B67 /* EntryView.swift */,
+				6D883EFE9740A32C3F2B5115 /* PolicyLinksView.swift */,
 				F317355EF33B6C0BD6F18555 /* PrivacyPolicyView.swift */,
 				90A3DB30E9377D8C201A3E71 /* SignInView.swift */,
 				FB66C016F419CC00E1AE1C56 /* SignUpView.swift */,
@@ -264,6 +283,7 @@
 				532218CBABBDB6FEE72ABF7E /* OutlineButton.swift */,
 				166517DE53939457C2B2233D /* PhoneInputField.swift */,
 				E13994E828A06B033BB5C43D /* PrimaryButton.swift */,
+				E0AF4446DE91CC1E7BA23FE2 /* QRCodeRenderer.swift */,
 				B84614424A6AAB083C0FFC6F /* QRCodeView.swift */,
 				807D5F29E9C16FEAC8DE1738 /* ShimmerModifier.swift */,
 				17A947D59A6BDCDD19D4AABC /* YarAlertView.swift */,
@@ -321,6 +341,7 @@
 			children = (
 				57B79A45B21F268388EE7897 /* ContactsView.swift */,
 				136E442287439AE8E56BFC12 /* GuestHomeView.swift */,
+				2D8603AE8EB1D43D2F1A0856 /* MapLoadState.swift */,
 				F801912C5AC2237F3A1FCDA6 /* MenuView.swift */,
 			);
 			path = Views;
@@ -370,6 +391,7 @@
 			children = (
 				BDA0066F2179672C6975F2BA /* AppContainer.swift */,
 				4ECB2947856524734970F6CD /* AppRouter.swift */,
+				958D58350FB45CBA73EE9C80 /* FirebaseConfiguration.swift */,
 				B6C77F8F35CBC65EFA9BC458 /* RootView.swift */,
 				4A96E6C8377DF23F08028AC1 /* YarMinskApp.swift */,
 			);
@@ -481,7 +503,12 @@
 			children = (
 				AF8659984B81F2B139523BBE /* AccountDeletionTests.swift */,
 				241725557CED92F7F7A7BD14 /* AuthViewModelTests.swift */,
+				C34862762FB73BB1FA80D13C /* DiscountCardDataTests.swift */,
+				B07469F66A5A3F738B66EC99 /* FirebaseConfigurationTests.swift */,
 				677E1CEA14CB63C996F30890 /* FirebaseLiveAuthTests.swift */,
+				D57463CCC808950DEC9EE84E /* LoyaltyViewModelTests.swift */,
+				DBF858B3E1919C18E621BA04 /* MapLoadStateTests.swift */,
+				A33BC59457DF6C1F9C4835F5 /* QRCodeRendererTests.swift */,
 				DF0B46CAA83801DF9EC738CB /* VenueContentTests.swift */,
 			);
 			path = Tests;
@@ -620,6 +647,7 @@
 				8B81C4B35A6403D38C318B54 /* DiscountTier.swift in Sources */,
 				4B001A9DC5980A37A938EDCB /* EntryView.swift in Sources */,
 				1B2D9F11958E7E00B5E06403 /* FirebaseAuthService.swift in Sources */,
+				C7CC2552A2C1A36C71B39107 /* FirebaseConfiguration.swift in Sources */,
 				C81DD5CCE6119B57E990B0C8 /* FirebaseDiscountService.swift in Sources */,
 				4A96F60C7B2AA947D10619D0 /* Font+Oswald.swift in Sources */,
 				BFC1A23E1F750EFCD79D62D8 /* GuestHomeView.swift in Sources */,
@@ -628,14 +656,17 @@
 				7065F17A9F2BF15EA610EA94 /* HomeView.swift in Sources */,
 				3BE2D6E730BCC97A23E05BC8 /* KeychainSessionStorage.swift in Sources */,
 				957CC4793C823177A8CC75B2 /* LoyaltyViewModel.swift in Sources */,
+				D06A8647A4B1D2713C85D4A5 /* MapLoadState.swift in Sources */,
 				541FB7BD30E2E76CD34B605E /* MenuView.swift in Sources */,
 				121D310077581760BDA55F4A /* MockAuthService.swift in Sources */,
 				AD3A819AC3C4997F2E3D35CB /* MockDiscountService.swift in Sources */,
 				8065909FF13A8DC19BA10A2F /* OutlineButton.swift in Sources */,
 				A7D592532996167981320B32 /* PhoneInputField.swift in Sources */,
+				E48BC724E4ABA821DD6587A1 /* PolicyLinksView.swift in Sources */,
 				CD04D2A3E7C4E89705AE7CFE /* PreRegistrationView.swift in Sources */,
 				012EF79C3660F001B05A5C54 /* PrimaryButton.swift in Sources */,
 				887C18FAC609770857F73CD4 /* PrivacyPolicyView.swift in Sources */,
+				02A627A4C41674EFCB6065D7 /* QRCodeRenderer.swift in Sources */,
 				D7F8D4734039D714231AAECA /* QRCodeView.swift in Sources */,
 				3F23104185D2BAF4AC4FA7CB /* RootView.swift in Sources */,
 				4D21853B3CE486A162113C97 /* ServiceProtocols.swift in Sources */,
@@ -660,7 +691,12 @@
 			files = (
 				7C79095F04A2B00A880C3837 /* AccountDeletionTests.swift in Sources */,
 				14DA66F37BAD9BE4B7B864B3 /* AuthViewModelTests.swift in Sources */,
+				1938E30864B2D8CAB1CEED43 /* DiscountCardDataTests.swift in Sources */,
+				06D1C65271D937227091E68B /* FirebaseConfigurationTests.swift in Sources */,
 				8FF3ABE536FAB66780F51540 /* FirebaseLiveAuthTests.swift in Sources */,
+				281CCFA52256A5B7F277632E /* LoyaltyViewModelTests.swift in Sources */,
+				14669DB78C9EF66551B5C61C /* MapLoadStateTests.swift in Sources */,
+				5F9A0FC60E7F001CF06754A3 /* QRCodeRendererTests.swift in Sources */,
 				4AF34F9C06F3E1FFA77CCDB4 /* VenueContentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -8,7 +8,6 @@ public struct HomeDrawer: View {
 
     @State private var showSignOutAlert: Bool = false
     @State private var showDeletion = false
-    @State private var showPrivacy = false
     @EnvironmentObject private var container: AppContainer
 
     public init(
@@ -41,7 +40,6 @@ public struct HomeDrawer: View {
         }
         .animation(.easeInOut(duration: 0.25), value: isOpen)
         .sheet(isPresented: $showDeletion) { AccountDeletionView(container: container) }
-        .sheet(isPresented: $showPrivacy) { PrivacyPolicyView() }
         .yarAlert(
             isPresented: $showSignOutAlert,
             title: "Вы действительно хотите выйти?",
@@ -132,10 +130,7 @@ public struct HomeDrawer: View {
                     Spacer()
 
                     VStack(alignment: .leading, spacing: 20) {
-                        Button { showPrivacy = true } label: {
-                            Label("Политика конфиденциальности", systemImage: "hand.raised")
-                                .foregroundColor(.yarSubject40)
-                        }
+                        PolicyLinksView(alignment: .leading)
                         Button(role: .destructive) { showDeletion = true } label: {
                             Label("Удалить аккаунт", systemImage: "person.crop.circle.badge.minus")
                                 .foregroundColor(.yarError)

@@ -11,12 +11,31 @@ public struct DiscountCardView: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                if viewModel.isLoading && viewModel.discountCard == nil {
-                    skeletonCardView
-                } else if let card = viewModel.discountCard {
+                if let card = viewModel.discountCard {
                     cardContent(card: card)
-                } else {
-                    emptyCardPlaceholder
+                } else if viewModel.errorMessage == nil {
+                    skeletonCardView
+                }
+
+                if let error = viewModel.errorMessage {
+                    VStack(spacing: 12) {
+                        Text("НЕ УДАЛОСЬ ЗАГРУЗИТЬ КАРТУ")
+                            .font(.yarBodySBold)
+                            .foregroundColor(.yarSubject00)
+                        Text(error)
+                            .font(.yarBodySRegular)
+                            .foregroundColor(.yarError)
+                            .multilineTextAlignment(.center)
+                        Button("Повторить попытку") {
+                            Task { await viewModel.refresh() }
+                        }
+                        .disabled(viewModel.isLoading)
+                        .tint(.yarSecondary)
+                    }
+                    .padding(24)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.yarSubject90)
+                    .cornerRadius(24)
                 }
 
                 // Subtitle helper
@@ -83,7 +102,7 @@ public struct DiscountCardView: View {
                         .foregroundColor(.yarSubject40)
                         .tracking(1.0)
 
-                    Text("\(Int(card.discount))%")
+                    Text(card.discountLabel)
                         .font(.yarBodyMBold)
                         .foregroundColor(.yarSubject00)
                 }
@@ -209,31 +228,9 @@ public struct DiscountCardView: View {
         .shadow(color: Color.black.opacity(0.3), radius: 20, x: 0, y: 10)
     }
 
-    // MARK: - Empty State Placeholder
-
-    private var emptyCardPlaceholder: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "creditcard")
-                .font(.system(size: 48))
-                .foregroundColor(.yarSubject40)
-
-            Text("КАРТА НЕ НАЙДЕНА")
-                .font(.yarHeadline4)
-                .foregroundColor(.yarSubject00)
-
-            Text("Потяните экран вниз для обновления данных")
-                .font(.yarBodySRegular)
-                .foregroundColor(.yarSubject40)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 60)
-        .padding(.horizontal, 24)
-        .background(Color.yarSubject90)
-        .cornerRadius(24)
-    }
 }
 
+#if DEBUG
 #Preview("Active Silver Card") {
     let mockAuth = MockAuthService(
         initialUser: UserProfile(
@@ -309,3 +306,4 @@ public struct DiscountCardView: View {
 
     return DiscountCardView(viewModel: viewModel)
 }
+#endif

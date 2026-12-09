@@ -73,6 +73,7 @@ public struct YarTextField: View {
                             .frame(width: 32, height: 32)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(isPasswordVisible ? "Скрыть пароль" : "Показать пароль")
                 }
             }
             .padding(.vertical, 8)
@@ -90,6 +91,16 @@ public struct YarTextField: View {
                     .font(.yarBodyXSRegular)
                     .foregroundColor(.yarError)
                     .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if isFocused {
+                    Spacer()
+                    Button("Готово") { isFocused = false }
+                        .accessibilityLabel("Скрыть клавиатуру")
+                        .accessibilityIdentifier("textInput.dismissKeyboard")
+                }
             }
         }
     }
@@ -123,6 +134,9 @@ public struct YarTextField: View {
                     .autocorrectionDisabled(autocorrectionDisabled)
             }
         }
+        .accessibilityLabel(title ?? placeholder)
+        .submitLabel(.done)
+        .onSubmit { isFocused = false }
     }
 }
 
