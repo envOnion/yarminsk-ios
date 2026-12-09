@@ -100,9 +100,15 @@ firebase deploy --only database --config firebase.json --project yarkalyan-6bbef
 
 ## Материалы App Store
 
-Новая карточка Apple: `6821147058` («Яр Минск»), bundle ID `by.yarminsk.app`, версия `1.0`, сборка `1`. Конфигурация Firebase взята из существующего приложения с этим Bundle ID в том же проекте; новый Firebase-проект не создавался.
+Для [карточки «Яр Минск»](https://appstoreconnect.apple.com/apps/6821147058/distribution/ios/version/inflight) подготовлены исходники **1.1 (3)**. Bundle ID `by.yarminsk.app`. Номера хранятся в `Resources/Info.plist`. В каталоге `AppStore/Metadata` лежат описание и текст обновления. Файл `release-status.json` и снимки в `AppStore/Screenshots` относятся к 1.0.
 
-Исправления безопасности от 24 октября 2026 подготовлены в локальной сборке `1.0 (2)` и подписанном архиве `build/AppStore/YarMinsk-readiness-fixes.xcarchive`. Правила Firebase и обе веб-страницы уже опубликованы; новая iOS-сборка ещё не загружена в App Store Connect. Историческое состояние отправленной сборки 1.0 (1) и результаты текущих проверок разделены в `AppStore/Metadata/release-status.json`.
+1. На Mac с Xcode откройте готовый `YarMinsk.xcodeproj`. Проверьте команду подписи и доступ к Apple Developer. Для локальных проверок нужны Python 3 и ripgrep.
+2. Выберите тестовые симуляторы iOS 17 или новее командой `xcrun simctl list devices available`. Для маленького и большого экрана отдельно выполните `bash scripts/check_guest.sh UDID`, подставив идентификатор. Без UDID выполняются только проверки исходников и каталога.
+3. Пройдите [проверки на iOS](docs/menu/follow-up.md), включая вход, чтение QR на кассе и работу меню без сети. Обновите снимки в карточке магазина по реальным экранам iOS.
+4. После проверки выполните `bash scripts/upload_app_store.sh`. Скрипт собирает подписанный архив и сразу загружает его в App Store Connect. Для повторной загрузки уже использованного номера увеличьте CFBundleVersion.
+5. После обработки выберите нужную сборку, проверьте материалы, доступ для App Review и способ выпуска. Отправка на проверку выполняется отдельно в App Store Connect.
+
+## История версии 1.0
 
 10 октября 2026 года сборка 1.0 (1) загружена, обработана и отправлена на App Review. Подтверждён статус `Waiting for Review`; включён автоматический выпуск после одобрения. Бесплатная версия распространяется в прежних 18 регионах, включая Беларусь.
 
@@ -111,5 +117,3 @@ firebase deploy --only database --config firebase.json --project yarkalyan-6bbef
 Иконка 1024×1024 создана из фирменного SVG на непрозрачном зелёном фоне. Воспроизведение: `swift scripts/generate_app_icon.swift`. Скриншоты настоящей сборки для iPhone 6.3, iPhone Pro Max и iPad 13 находятся в `AppStore/Screenshots`. Описание и заметки проверяющему — в `AppStore/Metadata`. Архив без подписи пригоден только для проверки компиляции; для загрузки нужен подписанный архив и аккаунт команды в Xcode.
 
 Поддержка приложения: https://yarminsk-app-support.web.app/. Политика для карточки App Store: https://yarminsk-app-support.web.app/privacy.html. Исходники публичных страниц — `AppStore/Support/public`, отдельный сайт Firebase Hosting — `yarminsk-app-support` в существующем проекте. Обновление: из `AppStore/Support` выполнить `firebase deploy --only hosting --project yarkalyan-6bbef --config firebase.json`. При изменении встроенной политики обновляйте и публичную страницу. Прежний сайт Firebase Hosting приложения не изменяется.
-
-Для загрузки подготовленной сборки 1.0 (2) запустите `./scripts/upload_app_store.sh`: он собирает подписанный архив и загружает его в App Store Connect. Для последующих загрузок увеличивайте номер сборки вручную. Загрузка не отправляет версию на App Review: после обработки нужно выбрать новую сборку и отправить подготовленную версию. Настройки экспорта находятся в `Configuration/AppStoreExport.plist`. Последнее подтверждённое состояние публикации — `AppStore/Metadata/release-status.json`.
