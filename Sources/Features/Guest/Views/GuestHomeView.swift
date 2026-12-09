@@ -30,7 +30,7 @@ struct GuestHomeContent: View {
             let room = min(1, max(0, (viewport.size.height - 480) / 320))
             ScrollView {
                 VStack(spacing: 0) {
-                    Spacer(minLength: 14).frame(maxHeight: 18 + 46 * room)
+                    Spacer(minLength: 14).frame(maxHeight: 18 + 46 * room + max(0, viewport.size.height - 760) * 0.45)
                     YarLogoEmblem(height: 38 + 12 * room)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("Яр Минск")

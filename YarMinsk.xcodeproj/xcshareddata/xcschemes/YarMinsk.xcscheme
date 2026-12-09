@@ -50,6 +50,17 @@
                ReferencedContainer = "container:YarMinsk.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DF0FADD962EDC64C7FC254CC"
+               BuildableName = "YarMinskUITests.xctest"
+               BlueprintName = "YarMinskUITests"
+               ReferencedContainer = "container:YarMinsk.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

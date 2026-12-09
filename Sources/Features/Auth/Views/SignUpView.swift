@@ -1,5 +1,57 @@
 import SwiftUI
 
+struct SocialEntryButtons: View {
+    @ObservedObject var viewModel: AuthViewModel
+    let onSuccess: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            OutlineButton("Войти через Apple", icon: appleIcon, borderColor: .white) {
+                Task { if await viewModel.signInWithApple() { onSuccess() } }
+            }
+            OutlineButton("Войти через Google", icon: googleIcon, borderColor: .white) {
+                Task { if await viewModel.signInWithGoogle() { onSuccess() } }
+            }
+        }
+        .disabled(viewModel.isLoading)
+    }
+
+    // MARK: - Social Icons
+
+    private var appleIcon: Image {
+        Image(systemName: "apple.logo")
+    }
+
+    private var googleIcon: Image {
+        if let uiImage = UIImage(named: "googleLogo") {
+            return Image(uiImage: uiImage)
+        }
+        return Image(uiImage: renderGoogleGlyph())
+    }
+
+    private func renderGoogleGlyph() -> UIImage {
+        let size = CGSize(width: 24, height: 24)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { _ in
+            let text = "G"
+            let font = UIFont.systemFont(ofSize: 18, weight: .bold)
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: UIColor.white
+            ]
+            let textSize = text.size(withAttributes: attributes)
+            let rect = CGRect(
+                x: (size.width - textSize.width) / 2,
+                y: (size.height - textSize.height) / 2,
+                width: textSize.width,
+                height: textSize.height
+            )
+            text.draw(in: rect, withAttributes: attributes)
+        }.withRenderingMode(.alwaysTemplate)
+    }
+
+}
+
 /// Sign-up screen with email registration and social authentication (Apple & Google).
 public struct SignUpView: View {
     @ObservedObject public var viewModel: AuthViewModel
@@ -86,33 +138,8 @@ public struct SignUpView: View {
 
                         PolicyLinksView()
 
-                        // Divider with "ИЛИ"
                         orDivider
-
-                        // Social Login Buttons
-                        VStack(spacing: 14) {
-                            OutlineButton(
-                                "Войдите с помощью Google",
-                                icon: googleIcon,
-                                borderColor: .white
-                            ) {
-                                Task {
-                                    if await viewModel.signInWithGoogle() { handleAuthResult() }
-                                }
-                            }
-                            .disabled(viewModel.isLoading)
-
-                            OutlineButton(
-                                "Войдите с помощью Apple",
-                                icon: appleIcon,
-                                borderColor: .white
-                            ) {
-                                Task {
-                                    if await viewModel.signInWithApple() { handleAuthResult() }
-                                }
-                            }
-                            .disabled(viewModel.isLoading)
-                        }
+                        SocialEntryButtons(viewModel: viewModel, onSuccess: handleAuthResult)
 
                         // Link back to Sign In
                         VStack(spacing: 0) {
@@ -121,6 +148,7 @@ public struct SignUpView: View {
                                 .foregroundColor(.yarSubject40)
 
                             Button(action: {
+                                viewModel.resetForm()
                                 router.navigate(to: .signIn)
                             }) {
                                 Text("Войти")
@@ -216,43 +244,10 @@ public struct SignUpView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.errorMessage)
     }
 
-    // MARK: - Social Icons
-
-    private var appleIcon: Image {
-        Image(systemName: "apple.logo")
-    }
-
-    private var googleIcon: Image {
-        if let uiImage = UIImage(named: "googleLogo") {
-            return Image(uiImage: uiImage)
-        }
-        return Image(uiImage: renderGoogleGlyph())
-    }
-
-    private func renderGoogleGlyph() -> UIImage {
-        let size = CGSize(width: 24, height: 24)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { _ in
-            let text = "G"
-            let font = UIFont.systemFont(ofSize: 18, weight: .bold)
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: UIColor.white
-            ]
-            let textSize = text.size(withAttributes: attributes)
-            let rect = CGRect(
-                x: (size.width - textSize.width) / 2,
-                y: (size.height - textSize.height) / 2,
-                width: textSize.width,
-                height: textSize.height
-            )
-            text.draw(in: rect, withAttributes: attributes)
-        }.withRenderingMode(.alwaysTemplate)
-    }
-
     // MARK: - Handlers
 
     private func handleBack() {
+        viewModel.resetForm()
         if let onBack {
             onBack()
         } else {

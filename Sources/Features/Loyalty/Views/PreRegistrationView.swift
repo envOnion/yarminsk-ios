@@ -4,26 +4,20 @@ import SwiftUI
 public struct PreRegistrationView: View {
     @ObservedObject public var viewModel: LoyaltyViewModel
 
-    @State private var firstName: String = ""
-    @State private var lastName: String = ""
-    @State private var phone: String = ""
-    @State private var isPhoneValid: Bool = false
-    @State private var isAgreed: Bool = false
-
     public init(viewModel: LoyaltyViewModel) {
         self.viewModel = viewModel
     }
 
     private var isNameValid: Bool {
-        !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !viewModel.registrationDraft.firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var isLastNameValid: Bool {
-        !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !viewModel.registrationDraft.lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var isFormValid: Bool {
-        isNameValid && isLastNameValid && isPhoneValid && isAgreed
+        isNameValid && isLastNameValid && viewModel.registrationDraft.isPhoneValid && viewModel.registrationDraft.isAgreed
     }
 
     public var body: some View {
@@ -49,8 +43,8 @@ public struct PreRegistrationView: View {
                         placeholder: "Иван",
                         title: "Имя",
                         text: Binding(
-                            get: { firstName },
-                            set: { firstName = capitalizeFirstLetter($0) }
+                            get: { viewModel.registrationDraft.firstName },
+                            set: { viewModel.registrationDraft.firstName = capitalizeFirstLetter($0) }
                         ),
                         keyboardType: .default,
                         textContentType: .givenName,
@@ -62,8 +56,8 @@ public struct PreRegistrationView: View {
                         placeholder: "Иванов",
                         title: "Фамилия",
                         text: Binding(
-                            get: { lastName },
-                            set: { lastName = capitalizeFirstLetter($0) }
+                            get: { viewModel.registrationDraft.lastName },
+                            set: { viewModel.registrationDraft.lastName = capitalizeFirstLetter($0) }
                         ),
                         keyboardType: .default,
                         textContentType: .familyName,
@@ -73,8 +67,8 @@ public struct PreRegistrationView: View {
                     // Phone input field
                     PhoneInputField(
                         title: "Номер телефона",
-                        phone: $phone,
-                        isValid: $isPhoneValid
+                        phone: $viewModel.registrationDraft.phone,
+                        isValid: $viewModel.registrationDraft.isPhoneValid
                     )
 
                     // The authenticated email is informational; this form cannot change it.
@@ -93,7 +87,7 @@ public struct PreRegistrationView: View {
                 // Privacy agreement checkbox
                 YarCheckbox(
                     "Соглашаюсь на обработку и хранение персональных данных",
-                    isChecked: $isAgreed
+                    isChecked: $viewModel.registrationDraft.isAgreed
                 )
                 .padding(.vertical, 4)
                 PolicyLinksView(alignment: .leading)
@@ -109,14 +103,14 @@ public struct PreRegistrationView: View {
 
                 // Register button
                 PrimaryButton(
-                    "ЗАРЕГИСТРИРОВАТЬСЯ",
+                    "Получить карту",
                     isLoading: viewModel.isLoading
                 ) {
                     Task {
                         await viewModel.createCard(
-                            name: firstName,
-                            lastName: lastName,
-                            phone: phone
+                            name: viewModel.registrationDraft.firstName,
+                            lastName: viewModel.registrationDraft.lastName,
+                            phone: viewModel.registrationDraft.phone
                         )
                     }
                 }
@@ -128,28 +122,11 @@ public struct PreRegistrationView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.yarSubject95.ignoresSafeArea())
-        .onAppear {
-            prefillUserData()
-        }
     }
 
     private func capitalizeFirstLetter(_ text: String) -> String {
         guard let first = text.first else { return "" }
         return String(first).uppercased() + text.dropFirst()
-    }
-
-    private func prefillUserData() {
-        if let currentProfile = viewModel.profile {
-            if firstName.isEmpty {
-                firstName = currentProfile.name
-            }
-            if lastName.isEmpty {
-                lastName = currentProfile.lastName
-            }
-            if phone.isEmpty {
-                phone = currentProfile.phone
-            }
-        }
     }
 }
 

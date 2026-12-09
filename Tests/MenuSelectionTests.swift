@@ -2,6 +2,30 @@ import XCTest
 @testable import YarMinsk
 
 final class MenuSelectionTests: XCTestCase {
+    func testMissingPortionsNeverLookFreeAndPartialAmountIsLabelled() throws {
+        let menu = try VenueMenu.load()
+        let tea = try XCTUnwrap(menu.categories.first { $0.id == "tea" }?.items.first?.variants.first)
+        let salad = try XCTUnwrap(menu.categories.first { $0.id == "salads" }?.items.first?.variants.first)
+        let saved = MenuSelection(menu: menu, file: file)
+        saved.setQuantity(2, for: tea.id)
+        let updated = VenueMenu(updatedAt: menu.updatedAt, currency: menu.currency,
+                                categories: menu.categories.filter { $0.id != "tea" })
+        let list = MenuSelection(menu: updated, file: file)
+        XCTAssertEqual(list.missingCount, 2)
+        XCTAssertFalse(list.hasAvailable)
+        XCTAssertFalse(list.summaryAmount.contains("BYN"))
+        XCTAssertFalse(list.spokenSummary.contains("BYN"))
+        list.setQuantity(1, for: salad.id)
+        XCTAssertTrue(list.hasAvailable)
+        XCTAssertEqual(list.totalKopecks, salad.priceKopecks)
+        XCTAssertTrue(list.summaryAmount.contains(salad.formattedPrice))
+        XCTAssertTrue(list.spokenSummary.contains("доступных"))
+        list.setQuantity(0, for: tea.id)
+        XCTAssertFalse(list.hasMissing)
+        list.undoRemoval()
+        XCTAssertTrue(list.hasMissing)
+    }
+
     private var directory: URL!
     private var file: URL { directory.appendingPathComponent("selection.json") }
 

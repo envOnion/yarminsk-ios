@@ -4,6 +4,38 @@ import FirebaseAuth
 
 @MainActor
 final class AuthViewModelTests: XCTestCase {
+    func testSessionEndClearsFormAndMessages() async {
+        let model = AuthViewModel(authService: MockAuthService(), sessionStorage: TestSessionStorage())
+        model.email = "old@example.invalid"
+        model.password = "sample"
+        model.errorMessage = "Old message"
+        model.updateAuthState(nil)
+        XCTAssertTrue(model.email.isEmpty)
+        XCTAssertTrue(model.password.isEmpty)
+        XCTAssertNil(model.errorMessage)
+        XCTAssertNil(model.passwordResetMessage)
+    }
+
+    func testPhoneCountryAndNationalFormats() async {
+        for input in ["8 (029) 000-00-00", "+375 29 000 00 00", "375290000000", "290000000"] {
+            let entry = PhoneEntry(input, country: .belarus)
+            XCTAssertTrue(entry.isValid, input)
+            XCTAssertEqual(entry.international, "+375290000000")
+        }
+        XCTAssertEqual(PhoneEntry("+7 900 000 00 00", country: .belarus).international, "+79000000000")
+        XCTAssertEqual(PhoneEntry("8 900 000 00 00", country: .russia).international, "+79000000000")
+        XCTAssertEqual(PhoneEntry("71", country: .belarus).country, .belarus)
+        XCTAssertEqual(PhoneEntry("7000000000", country: .russia).digits, "7000000000")
+    }
+
+    func testPhoneRejectsExcessDigitsAndAmbiguousPastes() async {
+        for input in ["+3752900000001", "+790000000001", "+44201234567", "29x0000000", "29", ""] {
+            XCTAssertFalse(PhoneEntry(input, country: .belarus).isValid, input)
+        }
+        XCTAssertFalse(PhoneEntry("89000000000", country: .belarus).isValid)
+        XCTAssertFalse(PhoneEntry("9000000000", country: .belarus, localOnly: true).isValid)
+    }
+
     func testSavedUIDDoesNotRestoreAuthentication() {
         let storage = TestSessionStorage(token: "stale-uid")
         let model = AuthViewModel(authService: MockAuthService(), sessionStorage: storage)

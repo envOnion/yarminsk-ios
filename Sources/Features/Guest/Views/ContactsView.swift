@@ -44,6 +44,16 @@ public struct ContactsView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 18))
                     .guestPanel(.guestSurface, radius: 18)
 
+                    // A loaded web page can still have missing tiles on an unstable connection.
+                    if mapPhase == .loaded {
+                        Button { mapRetryID += 1 } label: {
+                            Label("Обновить карту", systemImage: "arrow.clockwise")
+                                .font(.callout).frame(minHeight: 44)
+                        }
+                        .foregroundColor(.guestAccent)
+                        .accessibilityIdentifier("contacts.reloadMap")
+                    }
+
                     PolicyLinksView(alignment: .leading, font: .footnote, color: .guestMuted)
                     Link(destination: VenueDetails.mapTermsURL) {
                         Text("Условия использования сервиса Яндекс.Карты")

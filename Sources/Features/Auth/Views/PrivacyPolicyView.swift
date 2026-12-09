@@ -59,10 +59,11 @@ private struct PolicyPage: View {
                     PolicyPage(document: document.relatedDocument, onClose: onClose)
                 } label: {
                     Text(document.relatedDocument.title)
-                        .underline()
+                        .underline().frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("policy.\(document.relatedDocument.rawValue).related")
                 Link("Написать оператору", destination: URL(string: "mailto:kalyannaviesd@gmail.com")!)
+                    .frame(minHeight: 44)
             }
             .padding(24)
         }

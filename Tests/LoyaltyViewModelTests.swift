@@ -3,6 +3,19 @@ import XCTest
 
 @MainActor
 final class LoyaltyViewModelTests: XCTestCase {
+    func testDraftSurvivesSameGuestReloadAndClearsWithSession() async {
+        let fixture = LoyaltyFixture()
+        await fixture.load(card: nil)
+        fixture.model.registrationDraft.firstName = "Гость"
+        fixture.model.registrationDraft.phone = "+375290000000"
+        fixture.model.registrationDraft.isAgreed = true
+        let draft = fixture.model.registrationDraft
+        await fixture.load(card: nil, index: 1)
+        XCTAssertEqual(fixture.model.registrationDraft, draft)
+        fixture.model.updateAuthState(nil)
+        XCTAssertEqual(fixture.model.registrationDraft, RegistrationDraft())
+    }
+
     func testIdentityChangeClearsVisibleStateSynchronously() async {
         let fixture = LoyaltyFixture()
         await fixture.load(card: fixture.card())

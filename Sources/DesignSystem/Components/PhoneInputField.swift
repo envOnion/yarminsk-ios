@@ -1,42 +1,5 @@
 import SwiftUI
 
-public enum CountryPhoneCode: String, CaseIterable, Identifiable, Sendable {
-    case belarus = "+375"
-    case russia = "+7"
-
-    public var id: String { rawValue }
-
-    public var dialCode: String { rawValue }
-
-    public var flag: String {
-        switch self {
-        case .belarus: return "🇧🇾"
-        case .russia: return "🇷🇺"
-        }
-    }
-
-    public var countryName: String {
-        switch self {
-        case .belarus: return "Беларусь"
-        case .russia: return "Россия"
-        }
-    }
-
-    public var maxDigits: Int {
-        switch self {
-        case .belarus: return 9
-        case .russia: return 10
-        }
-    }
-
-    public var placeholderMask: String {
-        switch self {
-        case .belarus: return "XX XXX-XX-XX"
-        case .russia: return "XXX XXX-XX-XX"
-        }
-    }
-}
-
 public struct PhoneInputField: View {
     public let title: String?
     public let errorMessage: String?
@@ -45,7 +8,7 @@ public struct PhoneInputField: View {
 
     @State private var selectedCountry: CountryPhoneCode = .belarus
     @State private var formattedInput: String = ""
-    @State private var rawDigits: String = ""
+    @State private var inputError: String?
     @FocusState private var isFocused: Bool
 
     public init(
@@ -61,7 +24,7 @@ public struct PhoneInputField: View {
     }
 
     private var hasError: Bool {
-        guard let errorMessage else { return false }
+        guard let errorMessage = inputError ?? errorMessage else { return false }
         return !errorMessage.isEmpty
     }
 
@@ -107,7 +70,7 @@ public struct PhoneInputField: View {
             .yarInputSurface(focused: isFocused, invalid: hasError)
 
             // Error display
-            if let errorMessage, !errorMessage.isEmpty {
+            if let errorMessage = inputError ?? errorMessage, !errorMessage.isEmpty {
                 Text(errorMessage)
                     .font(.yarBodyXSRegular)
                     .foregroundColor(.yarError)
@@ -115,7 +78,7 @@ public struct PhoneInputField: View {
             }
         }
         .onAppear {
-            parseInitialPhone()
+            if formattedInput.isEmpty && !phone.isEmpty { handleInputChanged(phone) }
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -154,66 +117,30 @@ public struct PhoneInputField: View {
     }
 
     private func selectCountry(_ country: CountryPhoneCode) {
+        guard country != selectedCountry else { return }
         selectedCountry = country
-        // Re-process current digits under the new country rules
-        processDigits(rawDigits)
+        apply(formattedInput, localOnly: true)
     }
 
     private func handleInputChanged(_ newValue: String) {
-        var digits = newValue.filter { $0.isNumber }
-
-        // Check if pasted number includes full prefix
-        if digits.hasPrefix("375") && digits.count > 3 {
-            selectedCountry = .belarus
-            digits = String(digits.dropFirst(3))
-        } else if digits.hasPrefix("7") && digits.count > 1 {
-            selectedCountry = .russia
-            digits = String(digits.dropFirst(1))
-        } else if digits.hasPrefix("8") && digits.count == 11 {
-            selectedCountry = .russia
-            digits = String(digits.dropFirst(1))
-        }
-
-        processDigits(digits)
+        apply(newValue, localOnly: false)
     }
 
-    private func processDigits(_ digits: String) {
-        let maxLen = selectedCountry.maxDigits
-        let truncated = String(digits.prefix(maxLen))
-        rawDigits = truncated
-
-        switch selectedCountry {
-        case .belarus:
-            formattedInput = Self.formatBelarusNumber(truncated)
-            isValid = ValidationRules.isValidBelarusPhone(truncated)
-        case .russia:
-            formattedInput = Self.formatRussiaNumber(truncated)
-            isValid = ValidationRules.isValidRussiaPhone(truncated)
+    private func apply(_ value: String, localOnly: Bool) {
+        let entry = PhoneEntry(value, country: selectedCountry, localOnly: localOnly)
+        selectedCountry = entry.country
+        isValid = entry.isValid
+        if entry.unsupported || entry.digits.count > entry.country.maxDigits {
+            formattedInput = value
+            phone = value
+            inputError = "Проверьте код страны и количество цифр."
+            return
         }
-
-        if truncated.isEmpty {
-            phone = ""
-        } else {
-            phone = "\(selectedCountry.dialCode)\(truncated)"
-        }
-    }
-
-    private func parseInitialPhone() {
-        guard !phone.isEmpty else { return }
-
-        var digits = phone.filter { $0.isNumber }
-        if phone.hasPrefix("+375") || digits.hasPrefix("375") {
-            selectedCountry = .belarus
-            if digits.hasPrefix("375") {
-                digits = String(digits.dropFirst(3))
-            }
-        } else if phone.hasPrefix("+7") || digits.hasPrefix("7") {
-            selectedCountry = .russia
-            if digits.hasPrefix("7") {
-                digits = String(digits.dropFirst(1))
-            }
-        }
-        processDigits(digits)
+        inputError = nil
+        phone = entry.international
+        formattedInput = entry.country == .belarus
+            ? Self.formatBelarusNumber(entry.digits)
+            : Self.formatRussiaNumber(entry.digits)
     }
 
     public static func formatBelarusNumber(_ rawDigits: String) -> String {

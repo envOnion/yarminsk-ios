@@ -156,7 +156,7 @@ struct MenuBrowser: View {
                 .autocorrectionDisabled().textInputAutocapitalization(.never)
                 .accessibilityLabel(categoryID == nil ? "Поиск по всему меню" : "Поиск в выбранном разделе")
                 .accessibilityIdentifier("menu.search")
-            if !query.isEmpty && !(editing && typeSize.isAccessibilitySize) {
+            if !query.isEmpty {
                 Button { query = "" } label: {
                     Image(systemName: "xmark.circle.fill").frame(minWidth: 44, minHeight: 44)
                 }.accessibilityLabel("Очистить поиск")
@@ -337,9 +337,6 @@ struct DishContent: View {
             if let hours = category.note {
                 Label(hours, systemImage: "clock").foregroundColor(.guestMuted)
             }
-            if !item.description.isEmpty {
-                Text(item.description).font(.body).lineSpacing(3).foregroundColor(.guestDescription)
-            }
             VStack(alignment: .leading, spacing: 12) {
                 Text(item.variants.count > 1 ? "Выберите порцию" : "Порция")
                     .font(.subheadline.weight(.semibold)).foregroundColor(.guestMuted)
@@ -352,7 +349,18 @@ struct DishContent: View {
             if !item.details.isEmpty {
                 Text("СОСТАВ").font(.yarSection).foregroundColor(.guestAccent).accessibilityAddTraits(.isHeader)
                 Text(item.details).font(.body).lineSpacing(4).textSelection(.enabled)
-            } else if item.description.isEmpty {
+                if !item.description.isEmpty && item.description != item.details {
+                    DisclosureGroup {
+                        Text(item.description).font(.body).lineSpacing(3)
+                            .foregroundColor(.guestDescription).textSelection(.enabled)
+                    } label: {
+                        Text("Краткое описание").frame(minHeight: 44)
+                    }
+                }
+            } else if !item.description.isEmpty {
+                Text(item.description).font(.body).lineSpacing(3)
+                    .foregroundColor(.guestDescription).textSelection(.enabled)
+            } else {
                 Text("Состав в меню не указан.").foregroundColor(.guestMuted)
             }
             Divider().overlay(Color.guestLine)

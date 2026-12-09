@@ -69,28 +69,31 @@ public struct VenueMenu: Decodable {
 
     // Browsing uses a service. Typing searches every service unless a category was explicitly chosen.
     public func filtered(query: String, categoryID: String?, browsing service: MenuService? = nil) -> [MenuCategory] {
-        let terms = query.searchKey.split(separator: " ").map(String.init)
-        if terms.isEmpty && !query.isBlank { return [] }
-        return categories.compactMap { category in
+        let search = MenuSearch(query)
+        if search.isEmpty && !query.isBlank { return [] }
+        let groups: [MenuCategory] = categories.compactMap { category in
             if let categoryID {
                 guard category.id == categoryID else { return nil }
-            } else if terms.isEmpty, let service, category.service != service {
+            } else if search.isEmpty, let service, category.service != service {
                 return nil
             }
-            let items = category.items.filter { item in
-                if terms.isEmpty { return true }
+            guard !search.isEmpty else { return category }
+            let matches = category.items.filter { item in
+                guard search.matchesSize(of: item) else { return false }
                 let text = [item.name, item.description, item.details, category.title, category.service.title]
                     .joined(separator: " ").searchKey
-                return terms.allSatisfy { term in
-                    if text.contains(term) { return true }
-                    guard let forms = Self.ingredientForms[term] else { return false }
-                    return text.split(separator: " ").contains { forms.contains(String($0)) }
+                let words = Set(text.split(separator: " ").map(String.init))
+                return search.words.allSatisfy { term in
+                    text.contains(term) || Self.ingredientForms[term].map { !$0.isDisjoint(with: words) } == true
                 }
             }
-            guard !items.isEmpty else { return nil }
+            guard !matches.isEmpty else { return nil }
+            let items = matches.sorted { search.nameMatch($0) && !search.nameMatch($1) }
             return MenuCategory(id: category.id, service: category.service, title: category.title,
                                 note: category.note, items: items)
         }
+        guard !search.words.isEmpty else { return groups }
+        return groups.sorted { search.nameMatch($0.items[0]) && !search.nameMatch($1.items[0]) }
     }
 
     // Expand only known nouns. Removing endings from every word would also change dish names.
@@ -101,7 +104,12 @@ public struct VenueMenu: Decodable {
             "яйцо яйца яиц яйцом яйцами",
             "щека щеки щеку щек щекой щеками щечка щечки щечек щечками",
             "огурец огурцы огурца огурцов огурцом огурцами",
-            "курица курицы курицу курицей",
+            "курица курицы курицу курицей куриное куриный куриная куриные куриного куриным",
+            "говядина говядины говядину говядиной говяжий говяжья говяжье говяжьи говяжьей говяжьим",
+            "картофель картофеля картофелем картофельное картофельным",
+            "клубника клубники клубнику клубникой",
+            "мята мяты мяту мятой",
+            "шоколад шоколада шоколадом",
             "томат томаты томата томатов томатом томатами помидор помидоры помидора помидоров помидором помидорами",
             "орех орехи ореха орехов орехом орехами"
         ]
@@ -112,6 +120,49 @@ public struct VenueMenu: Decodable {
         }
         return index
     }()
+}
+
+/// Match measurements as whole values. A query for 1 л must not match 0,1 л.
+private struct MenuSearch {
+    let words: [String]
+    private let sizes: Set<String>
+    var isEmpty: Bool { words.isEmpty && sizes.isEmpty }
+
+    init(_ query: String) {
+        let parsed = Self.split(query)
+        sizes = parsed.sizes
+        words = parsed.text.searchKey.split(separator: " ").map(String.init)
+    }
+
+    func nameMatch(_ item: MenuItem) -> Bool {
+        guard !words.isEmpty else { return false }
+        let name = item.name.searchKey
+        return words.allSatisfy { name.contains($0) }
+    }
+
+    func matchesSize(of item: MenuItem) -> Bool {
+        sizes.isEmpty || item.variants.contains { sizes.isSubset(of: Self.split($0.size).sizes) }
+    }
+
+    private static let measurement = try! NSRegularExpression(
+        pattern: #"(?<![\p{L}\d])(\d+(?:[.,]\d+)?)\s*(мл|л|г)(?![\p{L}\d])"#
+    )
+
+    private static func split(_ input: String) -> (text: String, sizes: Set<String>) {
+        let text = input.lowercased() as NSString
+        let matches = measurement.matches(in: text as String, range: NSRange(location: 0, length: text.length))
+        var sizes = Set<String>()
+        let remainder = NSMutableString(string: text as String)
+        for match in matches.reversed() {
+            let raw = text.substring(with: match.range(at: 1)).replacingOccurrences(of: ",", with: ".")
+            let unit = text.substring(with: match.range(at: 2))
+            guard let value = Decimal(string: raw, locale: Locale(identifier: "en_US_POSIX")) else { continue }
+            let amount = unit == "л" ? value * 1000 : value
+            sizes.insert(NSDecimalNumber(decimal: amount).stringValue + (unit == "г" ? "г" : "мл"))
+            remainder.replaceCharacters(in: match.range, with: " ")
+        }
+        return (remainder as String, sizes)
+    }
 }
 
 private extension String {

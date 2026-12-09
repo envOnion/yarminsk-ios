@@ -20,7 +20,7 @@ public struct DiscountCardView: View {
 
                 if let error = viewModel.errorMessage {
                     VStack(spacing: 12) {
-                        Text("НЕ УДАЛОСЬ ЗАГРУЗИТЬ КАРТУ")
+                        Text(viewModel.discountCard == nil ? "Не удалось загрузить карту" : "Карта не обновилась. Скидка могла измениться")
                             .font(.yarBodySBold)
                             .foregroundColor(.yarSubject00)
                         Text(error)
@@ -38,12 +38,6 @@ public struct DiscountCardView: View {
                     .frame(maxWidth: .infinity)
                     .background(Color.yarSubject90)
                     .cornerRadius(24)
-                }
-
-                if viewModel.discountCard != nil {
-                    Text("Покажите QR-код при расчёте для получения скидки.")
-                        .font(.callout).foregroundColor(.guestMuted)
-                        .multilineTextAlignment(.center)
                 }
             }
             .frame(maxWidth: 480)
@@ -78,11 +72,16 @@ public struct DiscountCardView: View {
                 boxColor: contrast == .increased ? .passSageHighContrast : .passSage
             )
             .layoutPriority(1)
-            Text(card.qrData)
-                .font(.body.monospaced().weight(.medium))
-                .foregroundColor(.guestText)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 4) {
+                Text("Номер карты").font(.footnote).foregroundColor(.guestMuted)
+                Text(card.qrData)
+                    .font(.body.monospaced().weight(.medium))
+                    .foregroundColor(.guestText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+            .accessibilityElement(children: .combine)
             Divider().overlay(Color.guestOutline.opacity(0.5))
             HStack(spacing: 12) {
                 Text(card.cardHolder)

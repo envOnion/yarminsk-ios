@@ -2,6 +2,34 @@ import XCTest
 @testable import YarMinsk
 
 final class VenueContentTests: XCTestCase {
+    func testPortionQueriesUseEquivalentVolumesAndRequireOneMatchingVariant() throws {
+        let menu = try VenueMenu.load()
+        func tea(_ query: String) -> [MenuItem] {
+            menu.filtered(query: query, categoryID: "tea", browsing: .lunch).flatMap(\.items)
+        }
+        for size in ["500 мл", "500мл", "0,5 л", "0.5Л", "1 л", "1000 мл"] {
+            let matches = tea("Индии золото " + size)
+            XCTAssertEqual(matches.map(\.name), ["Золото Индии"], size)
+            XCTAssertEqual(matches.first?.variants.count, 2)
+        }
+        XCTAssertTrue(tea("Золото Индии 50 мл").isEmpty)
+        XCTAssertTrue(tea("Золото Индии 500 мл 1 л").isEmpty)
+        XCTAssertTrue(tea("Золото Индии 500 г").isEmpty)
+        let breakfast = menu.filtered(query: "завтрак 330г", categoryID: "breakfast")
+        XCTAssertTrue(breakfast.flatMap(\.items).contains { $0.id == "item-breakfast-1" })
+    }
+
+    func testEveryDishRemainsFindableAndBeefMatchesSoup() throws {
+        let menu = try VenueMenu.load()
+        for item in menu.categories.flatMap(\.items) {
+            let matches = menu.filtered(query: item.name, categoryID: nil).flatMap(\.items)
+            XCTAssertTrue(matches.contains { $0.id == item.id }, item.name)
+        }
+        let matches = menu.filtered(query: "говядина", categoryID: nil).flatMap(\.items)
+        XCTAssertTrue(matches.contains { $0.name == "Пряный суп с говядиной и овощами" })
+        XCTAssertTrue(matches.contains { $0.name == "Тартар из говядины" })
+    }
+
     func testMenuIsBundledWithUniqueIDsAndExcludesRestrictedProducts() throws {
         let menu = try VenueMenu.load()
         let items = menu.categories.flatMap(\.items)

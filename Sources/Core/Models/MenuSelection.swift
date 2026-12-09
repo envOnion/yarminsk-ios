@@ -42,7 +42,13 @@ final class MenuSelection: ObservableObject {
     @Published private var previous: [Entry]?
 
     static var localFile: URL? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+        #if DEBUG
+        // UI tests must never edit the guest’s saved selection.
+        if ProcessInfo.processInfo.arguments.contains("-isolatedGuestSelection") {
+            return FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+        }
+        #endif
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             .first?.appendingPathComponent("guest-menu-selection.json")
     }
 
@@ -84,7 +90,40 @@ final class MenuSelection: ObservableObject {
     }
 
     var count: Int { entries.reduce(0) { $0 + $1.quantity } }
-    var hasMissing: Bool { entries.contains { products[$0.id] == nil } }
+    var missingCount: Int {
+        entries.reduce(0) { $0 + (products[$1.id] == nil ? $1.quantity : 0) }
+    }
+    var hasMissing: Bool { missingCount > 0 }
+    var hasAvailable: Bool { entries.contains { products[$0.id] != nil } }
+
+    var summaryTitle: String {
+        if hasMissing { return "Проверьте выбор" }
+        return count == 0 ? "Мой выбор" : "Мой выбор · " + String(count)
+    }
+
+    var missingNotice: String {
+        let count = missingCount
+        let unit: String
+        switch (count % 100, count % 10) {
+        case (11...14, _): unit = "порций"
+        case (_, 1): unit = "порция"
+        case (_, 2...4): unit = "порции"
+        default: unit = "порций"
+        }
+        return "Нет в меню · " + String(count) + " " + unit
+    }
+
+    var summaryAmount: String {
+        guard hasAvailable else { return missingNotice }
+        let amount = "≈ " + BYN.format(totalKopecks)
+        return hasMissing ? missingNotice + "\nСумма остальных " + amount : amount
+    }
+
+    var spokenSummary: String {
+        let missing = hasMissing ? "Нет в меню, порций " + String(missingCount) + ". " : ""
+        guard hasAvailable else { return missing }
+        return missing + (hasMissing ? "Сумма доступных позиций " : "Предварительная сумма ") + BYN.format(totalKopecks)
+    }
     var canUndo: Bool { previous != nil }
 
     var totalKopecks: Int {

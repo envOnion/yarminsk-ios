@@ -35,19 +35,24 @@ struct YarMinskApp: App {
                             GIDSignIn.sharedInstance.handle(url)
                         }
                 } else {
-                    VStack(spacing: 20) {
-                        Image(systemName: "exclamationmark.triangle")
-                            .font(.largeTitle)
-                        Text("Не удалось запустить приложение")
-                            .font(.title2)
-                        Text("Возникла ошибка настройки приложения. Обратитесь в поддержку.")
-                            .multilineTextAlignment(.center)
-                        Link("Написать в поддержку", destination: URL(string: "mailto:kalyannaviesd@gmail.com")!)
-                    }
-                    .padding(24)
+                    GuestTabs(cardHint: "Карта временно недоступна", loyalty: unavailableCard)
                 }
             }
             .preferredColorScheme(.dark)
         }
+    }
+
+    private var unavailableCard: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                Text("Карта временно недоступна").font(.title2.bold())
+                Text("Меню и контакты работают. Если нужна помощь с картой, напишите в поддержку.")
+                    .foregroundColor(.guestDescription)
+                Link("Написать в поддержку", destination: URL(string: "mailto:kalyannaviesd@gmail.com")!)
+                    .frame(minHeight: 44)
+            }
+            .multilineTextAlignment(.center).padding(24)
+        }
+        .background(Color.guestBackground)
     }
 }

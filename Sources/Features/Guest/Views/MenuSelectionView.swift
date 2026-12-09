@@ -84,10 +84,23 @@ private struct QuantityButtons: View {
     }
 }
 
+private struct OpenGuestCardKey: EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var openGuestCard: (() -> Void)? {
+        get { self[OpenGuestCardKey.self] }
+        set { self[OpenGuestCardKey.self] = newValue }
+    }
+}
+
 struct SelectionBar: View {
     @ObservedObject var selection: MenuSelection
     var onHome = false
+    @Environment(\.openGuestCard) private var openGuestCard
     @State private var showingList = false
+    @State private var pendingCard = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var hasContent: Bool { !selection.entries.isEmpty || selection.canUndo || selection.notice != nil }
@@ -100,8 +113,8 @@ struct SelectionBar: View {
                 Button { showingList = true } label: {
                     HStack(spacing: 10) {
                         if typeSize.isAccessibilitySize && !onHome {
-                            Image(systemName: "list.bullet")
-                            Text(String(selection.count))
+                            Image(systemName: selection.hasMissing ? "exclamationmark.triangle" : "list.bullet")
+                            Text(selection.hasMissing ? selection.missingNotice : String(selection.count))
                             Spacer()
                         } else {
                             ViewThatFits(in: .horizontal) {
@@ -125,8 +138,8 @@ struct SelectionBar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Мой выбор, порций " + String(selection.count))
-                .accessibilityValue("Предварительная сумма " + BYN.format(selection.totalKopecks))
+                .accessibilityLabel(selection.hasMissing ? "Проверьте выбор" : "Мой выбор, порций " + String(selection.count))
+                .accessibilityValue(selection.spokenSummary)
                 .accessibilityHint("Открыть список, чтобы показать сотруднику")
                 .accessibilityIdentifier("choice.open")
             }
@@ -137,15 +150,25 @@ struct SelectionBar: View {
         .padding(.vertical, !onHome && hasContent ? 8 : 0)
         .frame(maxWidth: .infinity)
         .background(Color.guestBackground)
-        .sheet(isPresented: $showingList) { SelectionSheet(selection: selection) }
+        .sheet(isPresented: $showingList, onDismiss: {
+            guard pendingCard else { return }
+            pendingCard = false
+            openGuestCard?()
+        }) {
+            SelectionSheet(selection: selection)
+                .environment(\.openGuestCard, openGuestCard == nil ? nil : {
+                    pendingCard = true
+                    showingList = false
+                })
+        }
     }
 
     private var title: some View {
-        Label(selection.count == 0 ? "Мой выбор" : "Мой выбор · \(selection.count)", systemImage: "list.bullet")
+        Label(selection.summaryTitle, systemImage: selection.hasMissing ? "exclamationmark.triangle" : "list.bullet")
     }
 
     private var amount: some View {
-        Text("≈ " + BYN.format(selection.totalKopecks)).monospacedDigit()
+        Text(selection.summaryAmount).monospacedDigit().multilineTextAlignment(.leading)
     }
 }
 
@@ -186,6 +209,7 @@ private struct SelectionSheet: View {
 }
 
 struct SelectionList: View {
+    @Environment(\.openGuestCard) private var openGuestCard
     @ObservedObject var selection: MenuSelection
     @State private var confirmingClear = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -199,15 +223,12 @@ struct SelectionList: View {
                     Text("Нажмите «+» рядом с нужной порцией в меню. Здесь появятся блюда и предварительная сумма.")
                         .foregroundColor(.guestDescription)
                 } else {
-                    Text("Покажите список официанту. Приложение не отправляет заказ.")
+                    Text("Список хранится на этом устройстве. Для заказа покажите его официанту.")
                         .foregroundColor(.guestDescription)
                     Divider().overlay(Color.guestLine)
                     ForEach(selection.entries) { entry in
                         SelectionRow(entry: entry, selection: selection)
                         Divider().overlay(Color.guestLine)
-                    }
-                    if selection.hasMissing {
-                        Text("В сумму входят только порции из текущего меню.").foregroundColor(.guestAccent)
                     }
                     Button { confirmingClear = true } label: {
                         Label("Очистить список", systemImage: "trash").frame(minHeight: 44).foregroundColor(.guestMuted)
@@ -238,11 +259,29 @@ struct SelectionList: View {
         VStack(alignment: .leading, spacing: 6) {
             SelectionFeedback(selection: selection)
             if !selection.entries.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Предварительная сумма").font(.subheadline).foregroundColor(.guestDescription)
-                    Text(BYN.format(selection.totalKopecks)).font(.title.bold().monospacedDigit())
-                        .accessibilityIdentifier("choice.total")
-                    Text("Скидку и итог уточните у официанта.").font(.footnote).foregroundColor(.guestMuted)
+                VStack(alignment: .leading, spacing: 5) {
+                    if selection.hasMissing {
+                        Label(selection.missingNotice, systemImage: "exclamationmark.triangle")
+                            .font(.headline).foregroundColor(.guestAccent)
+                    }
+                    if selection.hasAvailable {
+                        Text(selection.hasMissing ? "Сумма доступных позиций" : "Предварительная сумма")
+                            .font(.subheadline).foregroundColor(.guestDescription)
+                        Text(BYN.format(selection.totalKopecks)).font(.title.bold().monospacedDigit())
+                            .accessibilityIdentifier("choice.total")
+                        Text("Скидку и итог уточните у официанта.").font(.footnote).foregroundColor(.guestMuted)
+                    } else {
+                        Text("Выберите другие блюда в меню.").foregroundColor(.guestDescription)
+                    }
+                    if let openGuestCard {
+                        Button(action: openGuestCard) {
+                            Label("Открыть мою карту", systemImage: "qrcode")
+                                .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).foregroundColor(.guestAccent)
+                        .accessibilityIdentifier("choice.openCard")
+                    }
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading).yarPassSurface()
             }

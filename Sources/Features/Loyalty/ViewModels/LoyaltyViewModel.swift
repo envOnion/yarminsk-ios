@@ -1,9 +1,18 @@
 import Foundation
 import SwiftUI
 
+struct RegistrationDraft: Equatable {
+    var firstName = ""
+    var lastName = ""
+    var phone = ""
+    var isPhoneValid = false
+    var isAgreed = false
+}
+
 /// Loyalty data is scoped to the authenticated UID and to the latest request.
 @MainActor
 public final class LoyaltyViewModel: ObservableObject {
+    @Published var registrationDraft = RegistrationDraft()
     @Published public var profile: UserProfile?
     @Published public var discountCard: DiscountCard?
     @Published public var isLoading: Bool = false
@@ -13,6 +22,7 @@ public final class LoyaltyViewModel: ObservableObject {
     private let authService: AuthServiceProtocol
     private let discountService: DiscountServiceProtocol
     private let sessionStorage: SessionStorageProtocol
+    private var hasPreparedDraft = false
     private var userId: String?
     private var requestId = UUID()
 
@@ -31,6 +41,8 @@ public final class LoyaltyViewModel: ObservableObject {
         let nextId = user?.id.isEmpty == false ? user?.id : nil
         if userId != nextId {
             requestId = UUID()
+            hasPreparedDraft = false
+            registrationDraft = RegistrationDraft()
             discountCard = nil
             needsRegistration = false
             errorMessage = nil
@@ -54,6 +66,15 @@ public final class LoyaltyViewModel: ObservableObject {
             try card?.validate(for: userId)
             discountCard = card
             needsRegistration = card == nil
+            if card != nil {
+                registrationDraft = RegistrationDraft()
+                hasPreparedDraft = false
+            } else if !hasPreparedDraft {
+                registrationDraft.firstName = profile?.name ?? ""
+                registrationDraft.lastName = profile?.lastName ?? ""
+                registrationDraft.phone = profile?.phone ?? ""
+                hasPreparedDraft = true
+            }
         } catch {
             guard accepts(request, userId: userId) else { return }
             errorMessage = error.localizedDescription
@@ -90,6 +111,8 @@ public final class LoyaltyViewModel: ObservableObject {
             try await discountService.createDiscount(card)
             guard accepts(request, userId: userId) else { return }
             discountCard = card
+            registrationDraft = RegistrationDraft()
+            hasPreparedDraft = false
             needsRegistration = false
         } catch {
             guard accepts(request, userId: userId) else { return }

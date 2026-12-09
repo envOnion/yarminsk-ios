@@ -40,17 +40,21 @@ public struct SignInView: View {
                 headerView
 
                 ScrollView {
-                    VStack(spacing: 24) {
+                    VStack(spacing: 16) {
                         // Error banner
                         if let errorMessage = viewModel.errorMessage {
                             errorBanner(errorMessage)
                         }
 
+                        SocialEntryButtons(viewModel: viewModel, onSuccess: finishSignIn)
+                        Text("Или по электронной почте")
+                            .font(.subheadline).foregroundColor(.guestMuted)
+
                         // Input fields
                         VStack(spacing: 20) {
                             YarTextField(
                                 placeholder: "example@mail.com",
-                                title: "Email",
+                                title: "Почта",
                                 text: $viewModel.email,
                                 errorMessage: emailValidationMessage,
                                 keyboardType: .emailAddress,
@@ -70,7 +74,6 @@ public struct SignInView: View {
                                 autocorrectionDisabled: true
                             )
                         }
-                        .padding(.top, 16)
                         .disabled(viewModel.isLoading)
 
                         VStack(spacing: 12) {
@@ -103,13 +106,7 @@ public struct SignInView: View {
                         // Action Button
                         PrimaryButton("Войти", isLoading: viewModel.isLoading && !viewModel.isResettingPassword) {
                             Task {
-                                if await viewModel.signInWithEmail() {
-                                    if let onSuccess {
-                                        onSuccess()
-                                    } else {
-                                        router.navigate(to: .main)
-                                    }
-                                }
+                                if await viewModel.signInWithEmail() { finishSignIn() }
                             }
                         }
                         .disabled(!viewModel.isSignInFormValid || viewModel.isLoading)
@@ -122,6 +119,7 @@ public struct SignInView: View {
                                 .foregroundColor(.yarSubject40)
 
                             Button(action: {
+                                viewModel.resetForm()
                                 router.navigate(to: .signUp)
                             }) {
                                 Text("Зарегистрироваться")
@@ -199,7 +197,12 @@ public struct SignInView: View {
 
     // MARK: - Back Navigation
 
+    private func finishSignIn() {
+        if let onSuccess { onSuccess() } else { router.navigate(to: .main) }
+    }
+
     private func handleBack() {
+        viewModel.resetForm()
         if let onBack {
             onBack()
         } else {

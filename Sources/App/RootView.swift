@@ -6,8 +6,6 @@ public struct RootView: View {
 
     @StateObject private var authViewModel: AuthViewModel
     @StateObject private var loyaltyViewModel: LoyaltyViewModel
-    @StateObject private var catalog = GuestCatalog()
-    @State private var selectedTab: GuestTab = .home
 
     public init(container: AppContainer) {
         _authViewModel = StateObject(wrappedValue: AuthViewModel(
@@ -22,32 +20,20 @@ public struct RootView: View {
     }
 
     public var body: some View {
-        TabView(selection: $selectedTab) {
-            GuestHomeView(onMenu: { selectedTab = .menu }, onContacts: { selectedTab = .contacts },
-                          onLoyalty: { selectedTab = .loyalty }, cardHint: cardHint, selection: catalog.selection)
-                .tabItem { Label("Главная", systemImage: "house") }.tag(GuestTab.home)
-            MenuView(catalog: catalog)
-                .tabItem { Label("Меню", systemImage: "fork.knife") }.tag(GuestTab.menu)
-            ContactsView()
-                .tabItem { Label("Контакты", systemImage: "mappin.and.ellipse") }.tag(GuestTab.contacts)
-            loyaltyContent
-                .tint(.yarSecondary)
-                .tabItem { Label("Моя карта", systemImage: "qrcode") }.tag(GuestTab.loyalty)
-        }
-        .tint(.guestAccent)
-        .task {
-            for await profile in container.authService.observeAuthState() {
-                loyaltyViewModel.updateAuthState(profile)
-                authViewModel.updateAuthState(profile)
-                router.navigate(to: profile == nil ? .entry : .main)
+        GuestTabs(cardHint: cardHint, loyalty: loyaltyContent)
+            .task {
+                for await profile in container.authService.observeAuthState() {
+                    loyaltyViewModel.updateAuthState(profile)
+                    authViewModel.updateAuthState(profile)
+                    router.navigate(to: profile == nil ? .entry : .main)
+                }
             }
-        }
     }
 
     private var cardHint: String {
-        guard router.currentRoute == .main else { return "Вход и регистрация" }
+        guard router.currentRoute == .main else { return "Войти или получить карту" }
         if loyaltyViewModel.needsRegistration { return "Завершить оформление" }
-        return loyaltyViewModel.discountCard == nil ? "Открыть карту лояльности" : "Показать при расчёте"
+        return loyaltyViewModel.discountCard == nil ? "Открыть карту лояльности" : "Открыть для расчёта"
     }
 
     private var loyaltyContent: some View {
@@ -101,4 +87,29 @@ public struct RootView: View {
 
 private enum GuestTab: Hashable {
     case home, menu, contacts, loyalty
+}
+
+/// Keep the bundled guest experience available even when account setup is unavailable.
+struct GuestTabs<Loyalty: View>: View {
+    let cardHint: String
+    let loyalty: Loyalty
+    @StateObject private var catalog = GuestCatalog()
+    @State private var selectedTab: GuestTab = .home
+
+    var body: some View {
+        TabView(selection: $selectedTab) {
+            GuestHomeView(onMenu: { selectedTab = .menu }, onContacts: { selectedTab = .contacts },
+                          onLoyalty: { selectedTab = .loyalty }, cardHint: cardHint, selection: catalog.selection)
+                .tabItem { Label("Главная", systemImage: "house") }.tag(GuestTab.home)
+            MenuView(catalog: catalog)
+                .tabItem { Label("Меню", systemImage: "fork.knife") }.tag(GuestTab.menu)
+            ContactsView()
+                .tabItem { Label("Контакты", systemImage: "mappin.and.ellipse") }.tag(GuestTab.contacts)
+            loyalty
+                .tint(.yarSecondary)
+                .tabItem { Label("Моя карта", systemImage: "qrcode") }.tag(GuestTab.loyalty)
+        }
+        .tint(.guestAccent)
+        .environment(\.openGuestCard, { selectedTab = .loyalty })
+    }
 }
