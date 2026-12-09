@@ -86,6 +86,8 @@ extension Color {
     static let guestLine = guestRGB(0x3B3D40)
 
     static let passGreen = guestRGB(0x153D31)
+    static let passSage = guestRGB(0xA3B8AC)
+    static let passSageHighContrast = guestRGB(0xD3DFD7)
 
     private static func guestRGB(_ rgb: UInt32) -> Color {
         Color(.sRGB, red: Double(rgb >> 16) / 255,

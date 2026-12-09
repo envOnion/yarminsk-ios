@@ -68,8 +68,8 @@ struct GuestHomeContent: View {
                 Spacer(minLength: 0)
                 if !typeSize.isAccessibilitySize {
                     Image(systemName: "qrcode").font(.system(size: 32, weight: .medium))
+                        .foregroundStyle(Color.passSage)
                         .frame(width: 56, height: 56)
-                        .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 15))
                         .accessibilityHidden(true)
                 }
             }

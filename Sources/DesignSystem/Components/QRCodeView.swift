@@ -34,11 +34,14 @@ public struct QRCodeView: View {
                     .interpolation(.none)
                     .resizable()
                     .scaledToFit()
+                    // Match the light pixels to the margin while keeping black modules black.
+                    .overlay(boxColor.blendMode(.multiply))
+                    .compositingGroup()
             } else {
                 Image(systemName: "qrcode")
                     .resizable()
                     .scaledToFit()
-                    .foregroundColor(.yarSubject40)
+                    .foregroundColor(.passGreen)
             }
         }
         .frame(width: size, height: size)
@@ -61,6 +64,6 @@ public struct QRCodeView: View {
 #Preview {
     ZStack {
         Color.yarSubject95.ignoresSafeArea()
-        QRCodeView(data: "A1B2C3", size: 180)
+        QRCodeView(data: "A1B2C3", size: 180, boxColor: .passSage)
     }
 }

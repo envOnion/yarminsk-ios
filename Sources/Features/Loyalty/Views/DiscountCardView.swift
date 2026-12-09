@@ -3,6 +3,7 @@ import SwiftUI
 /// Luxury dark loyalty card display with tier gradient, dynamic QR code, and pull-to-refresh.
 public struct DiscountCardView: View {
     @ObservedObject public var viewModel: LoyaltyViewModel
+    @Environment(\.colorSchemeContrast) private var contrast
 
     public init(viewModel: LoyaltyViewModel) {
         self.viewModel = viewModel
@@ -72,9 +73,11 @@ public struct DiscountCardView: View {
                 }
             }
 
-            // Keep the original payload, renderer, white margin and size.
-            QRCodeView(data: card.qrData, size: 190, padding: 14, cornerRadius: 18, boxColor: .white)
-                .layoutPriority(1)
+            QRCodeView(
+                data: card.qrData, size: 190, padding: 14, cornerRadius: 18,
+                boxColor: contrast == .increased ? .passSageHighContrast : .passSage
+            )
+            .layoutPriority(1)
             Text(card.qrData)
                 .font(.body.monospaced().weight(.medium))
                 .foregroundColor(.guestText)

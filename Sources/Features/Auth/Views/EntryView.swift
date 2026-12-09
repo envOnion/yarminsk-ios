@@ -22,7 +22,10 @@ public struct EntryView: View {
                     Spacer(minLength: 12)
                     YarLogoEmblem(height: 48).accessibilityLabel("Яр Минск")
                     VStack(alignment: .leading, spacing: 12) {
-                        Image(systemName: "qrcode").font(.largeTitle).accessibilityHidden(true)
+                        Image(systemName: "qrcode")
+                            .font(.largeTitle)
+                            .foregroundStyle(Color.passSage)
+                            .accessibilityHidden(true)
                         Text("Моя карта").font(.title.bold()).accessibilityAddTraits(.isHeader)
                         Text("Войдите, чтобы показать QR-код при расчёте. Если вы у нас впервые, создайте аккаунт.")
                             .font(.body).foregroundColor(.guestDescription)
