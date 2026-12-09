@@ -38,15 +38,17 @@ final class GuestJourneyTests: XCTestCase {
         XCTAssertLessThanOrEqual(card.frame.width, 561)
     }
 
-    func testDocumentsShareHeaderAndShowBothPolicies() {
+    func testDocumentsBelowContactsShowBothPolicies() {
         let documents = element("guest.documents")
-        let mark = element("guest.emblem")
+        let phone = element("guest.call")
+        if !documents.isHittable { app.swipeUp() }
         XCTAssertTrue(documents.isHittable)
         XCTAssertEqual(documents.label, "Документы")
         XCTAssertGreaterThanOrEqual(documents.frame.width, 44)
         XCTAssertGreaterThanOrEqual(documents.frame.height, 44)
-        XCTAssertEqual(documents.frame.midY, mark.frame.midY, accuracy: 2)
-        XCTAssertGreaterThan(documents.frame.midX, mark.frame.midX)
+        XCTAssertGreaterThanOrEqual(documents.frame.minY, phone.frame.maxY)
+        XCTAssertGreaterThan(documents.frame.midX, phone.frame.midX)
+        XCTAssertLessThanOrEqual(documents.frame.maxY, app.tabBars.firstMatch.frame.minY)
         documents.tap()
         for title in ["Политика приватности", "Политика конфиденциальности"] {
             let policy = app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch

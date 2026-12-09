@@ -9,6 +9,8 @@ enum GuestLayout {
 
     static func margin(width: CGFloat) -> CGFloat { width < 350 ? 16 : 20 }
 
+    static func isShort(height: CGFloat) -> Bool { height < 640 }
+
     static func room(height: CGFloat) -> CGFloat {
         min(1, max(0, (height - 480) / 320))
     }
@@ -50,8 +52,6 @@ extension View {
     }
 }
 
-/// The menu shares the logo row without affecting the centre of the artwork.
-/// Keep the two accessibility elements separate so the menu is reachable.
 struct GuestBrandHeader: View {
     let size: CGSize
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -59,18 +59,15 @@ struct GuestBrandHeader: View {
     var body: some View {
         let compact = typeSize.isAccessibilitySize
         let room = compact ? 0 : GuestLayout.room(height: size.height)
+        let short = GuestLayout.isShort(height: size.height)
         let extra = compact ? 0 : max(0, size.height - 760) * 0.42
-        ZStack(alignment: .trailing) {
-            YarLogoEmblem(height: compact ? 54 : GuestLayout.emblemHeight(in: size))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Яр Минск")
-                .accessibilityIdentifier("guest.emblem")
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity)
-            PolicyMenu()
-        }
-        // Keep both primary actions stationary when a selection appears below them.
-        .padding(.top, 12 + 82 * room + extra)
-        .padding(.bottom, 10 + 42 * room)
+        YarLogoEmblem(height: compact ? 54 : GuestLayout.emblemHeight(in: size))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Яр Минск")
+            .accessibilityIdentifier("guest.emblem")
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity)
+            .padding(.top, (short ? 4 : 12) + 82 * room + extra)
+            .padding(.bottom, (short ? 4 : 10) + 42 * room)
     }
 }

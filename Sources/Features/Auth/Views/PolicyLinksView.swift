@@ -39,6 +39,7 @@ public struct PolicyLinksView: View {
 }
 
 struct PolicyMenu: View {
+    private let targetSize: CGFloat = 44
     @State private var document: PolicyDocument?
 
     var body: some View {
@@ -51,7 +52,7 @@ struct PolicyMenu: View {
             Image(systemName: "doc.text")
                 .font(.system(size: 19, weight: .regular))
                 .foregroundColor(.guestMuted)
-                .frame(width: 44, height: 44)
+                .frame(width: targetSize, height: targetSize)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -60,5 +61,9 @@ struct PolicyMenu: View {
         .accessibilityIdentifier("guest.documents")
         .accessibilityHint("Политика приватности и политика конфиденциальности")
         .sheet(item: $document) { PrivacyPolicyView(document: $0) }
+        // Align the centre of the 44 pt target with the arrows in the contact rows.
+        .padding(.trailing, GuestLayout.panelInset + (GuestLayout.trailingIcon - targetSize) / 2)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.vertical, 4)
     }
 }

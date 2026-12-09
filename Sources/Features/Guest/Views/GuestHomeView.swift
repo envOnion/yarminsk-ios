@@ -27,20 +27,21 @@ struct GuestHomeContent: View {
     var body: some View {
         GeometryReader { viewport in
             // The tab bar and safe areas are already outside the available height.
+            let short = GuestLayout.isShort(height: viewport.size.height)
             let room = typeSize.isAccessibilitySize ? 0 : GuestLayout.room(height: viewport.size.height)
             ScrollView {
                 VStack(spacing: 0) {
                     GuestBrandHeader(size: viewport.size)
                     card(minHeight: 80 + 72 * room)
-                    menu.padding(.top, 12)
+                    menu(short: short).padding(.top, short ? 8 : 12)
                     if let selection {
                         SelectionBar(selection: selection, onHome: true)
                     }
                     Spacer(minLength: 12).frame(maxHeight: 38 + 22 * room)
-                    contacts(rowHeight: 46 + 22 * room)
-                    Spacer(minLength: 12)
+                    contacts(rowHeight: 46 + 22 * room, short: short)
+                    PolicyMenu()
                 }
-                .frame(minHeight: viewport.size.height)
+                .frame(minHeight: viewport.size.height, alignment: .top)
                 .guestColumn()
             }
         }
@@ -74,7 +75,7 @@ struct GuestHomeContent: View {
         .accessibilityIdentifier("guest.openCard")
     }
 
-    private var menu: some View {
+    private func menu(short: Bool) -> some View {
         Button(action: onMenu) {
             HStack(spacing: 12) {
                 Image(systemName: "fork.knife").frame(width: GuestLayout.leadingIcon).accessibilityHidden(true)
@@ -85,14 +86,14 @@ struct GuestHomeContent: View {
             .font(.headline)
             .foregroundColor(.guestText)
             .padding(.horizontal, GuestLayout.panelInset).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: short ? 48 : 56)
             .guestPanel(.guestActive, border: .guestOutline, radius: 15)
             .contentShape(Rectangle())
         }
         .accessibilityIdentifier("guest.openMenu")
     }
 
-    private func contacts(rowHeight: CGFloat) -> some View {
+    private func contacts(rowHeight: CGFloat, short: Bool) -> some View {
         VStack(spacing: 0) {
             Button(action: onContacts) {
                 HStack(spacing: 12) {
@@ -107,7 +108,7 @@ struct GuestHomeContent: View {
                     Image(systemName: "chevron.right").frame(width: GuestLayout.trailingIcon).font(.footnote).foregroundColor(.guestMuted)
                         .accessibilityHidden(true)
                 }
-                .padding(.vertical, 16).contentShape(Rectangle())
+                .padding(.vertical, short ? 10 : 16).contentShape(Rectangle())
             }
             .accessibilityLabel(VenueDetails.address + ", " + VenueDetails.hours)
             .accessibilityHint("Открыть контакты и карту местности")
@@ -122,8 +123,9 @@ struct GuestHomeContent: View {
                 row(VenueDetails.phone, icon: "phone", height: rowHeight)
             }
             .accessibilityLabel("Позвонить, " + VenueDetails.phone)
+            .accessibilityIdentifier("guest.call")
         }
-        .padding(.horizontal, GuestLayout.panelInset).padding(.bottom, 4)
+        .padding(.horizontal, GuestLayout.panelInset).padding(.bottom, short ? 0 : 4)
         .guestPanel(.guestSurface, radius: 18)
     }
 
