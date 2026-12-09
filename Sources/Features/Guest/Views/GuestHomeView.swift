@@ -10,7 +10,7 @@ public struct GuestHomeView: View {
             ScrollView {
                 GuestHomeContent(onMenu: onMenu, onContacts: onContacts, onLoyalty: onLoyalty)
             }
-            .background(Color.yarSubject95)
+            .background(Color.guestBackground)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -24,7 +24,7 @@ struct GuestHomeContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 16) {
-                Text("ЯР МИНСК").font(.yarGuestTitle).tracking(1).accessibilityAddTraits(.isHeader)
+                Text("ЯР МИНСК").foregroundColor(.guestText).font(.yarGuestTitle).tracking(1).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 YarLogoEmblem(height: 32).accessibilityHidden(true)
             }
@@ -36,9 +36,9 @@ struct GuestHomeContent: View {
                     Image(systemName: "arrow.right").accessibilityHidden(true)
                 }
                 .font(.title3.weight(.semibold))
-                .foregroundColor(.white)
+                .foregroundColor(.guestText)
                 .padding(18)
-                .background(Color.yarSecondary, in: RoundedRectangle(cornerRadius: 16))
+                .guestPanel(.guestActive, border: .guestOutline)
             }
             .accessibilityIdentifier("guest.openMenu")
 
@@ -46,26 +46,26 @@ struct GuestHomeContent: View {
                 Link(destination: VenueDetails.routeURL) {
                     row("Маршрут", VenueDetails.address, "location", "arrow.up.right")
                 }
-                Divider().padding(.horizontal, 16)
+                Divider().overlay(Color.guestLine).padding(.horizontal, 16)
                 Link(destination: VenueDetails.phoneURL) {
                     row("Позвонить", VenueDetails.phone, "phone", "arrow.up.right")
                 }
-                Divider().padding(.horizontal, 16)
+                Divider().overlay(Color.guestLine).padding(.horizontal, 16)
                 Button(action: onContacts) {
                     Text("Карта и контакты").font(.callout.weight(.medium))
-                        .foregroundColor(.yarMint).frame(maxWidth: .infinity, minHeight: 48)
+                        .foregroundColor(.guestAccent).frame(maxWidth: .infinity, minHeight: 48)
                         .contentShape(Rectangle())
                 }
             }
-            .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 18))
+            .guestPanel(.guestSurface)
 
             Button(action: onLoyalty) {
                 row("Моя карта", "Программа лояльности", "qrcode", "chevron.right")
-                    .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 18))
+                    .guestPanel(.guestSurface)
             }
             .accessibilityIdentifier("guest.openCard")
 
-            PolicyLinksView().frame(maxWidth: .infinity)
+            PolicyLinksView(font: .footnote, color: .guestMuted).frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
         .padding(20)
@@ -75,15 +75,15 @@ struct GuestHomeContent: View {
 
     private func row(_ title: String, _ value: String, _ icon: String, _ arrow: String) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: icon).font(.title2).foregroundColor(.yarMint)
+            Image(systemName: icon).font(.title2).foregroundColor(.guestAccent)
                 .frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.headline).foregroundColor(.white)
-                Text(value).font(.body).foregroundColor(.yarSubject20)
+                Text(title).font(.headline).foregroundColor(.guestText)
+                Text(value).font(.body).foregroundColor(.guestMuted)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Image(systemName: arrow).foregroundColor(.yarSubject30).accessibilityHidden(true)
+            Image(systemName: arrow).foregroundColor(.guestMuted).accessibilityHidden(true)
         }
         .padding(16).contentShape(Rectangle())
         .accessibilityElement(children: .combine)

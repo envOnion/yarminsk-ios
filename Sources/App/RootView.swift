@@ -33,7 +33,7 @@ public struct RootView: View {
                 .tint(.yarSecondary)
                 .tabItem { Label("Моя карта", systemImage: "qrcode") }.tag(GuestTab.loyalty)
         }
-        .tint(.yarMint)
+        .tint(.guestAccent)
         .task {
             for await profile in container.authService.observeAuthState() {
                 loyaltyViewModel.updateAuthState(profile)

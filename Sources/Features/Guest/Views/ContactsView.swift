@@ -22,38 +22,39 @@ public struct ContactsView: View {
                         if mapPhase == .idle || mapPhase == .loading {
                             ProgressView("Загрузка карты…")
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(Color.yarSubject90)
+                                .background(Color.guestSurface)
                                 .accessibilityIdentifier("contacts.mapLoading")
                         } else if mapPhase == .failed {
                             VStack(spacing: 16) {
                                 Text("Не удалось загрузить карту. Проверьте интернет. Адрес и телефон доступны выше.")
-                                    .font(.callout).foregroundColor(.yarSubject20)
+                                    .font(.callout).foregroundColor(.guestMuted)
                                     .multilineTextAlignment(.center)
                                 Button { mapRetryID += 1 } label: {
                                     Text("Повторить загрузку").font(.headline).frame(minHeight: 44)
                                 }
-                                .foregroundColor(.yarMint)
+                                .foregroundColor(.guestAccent)
                                 .accessibilityIdentifier("contacts.retryMap")
                             }
                             .padding(20)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color.yarSubject90)
+                            .background(Color.guestSurface)
                         }
                     }
                     .frame(height: mapHeight)
-                    .background(Color.yarSubject90).cornerRadius(20)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .guestPanel(.guestSurface)
 
-                    PolicyLinksView(alignment: .leading)
+                    PolicyLinksView(alignment: .leading, font: .footnote, color: .guestMuted)
                     Link(destination: VenueDetails.mapTermsURL) {
                         Text("Условия использования сервиса Яндекс.Карты")
-                            .font(.footnote).foregroundColor(.yarSubject20).frame(minHeight: 44)
+                            .font(.footnote).foregroundColor(.guestMuted).frame(minHeight: 44)
                     }
                 }
                 .padding(20)
                 .frame(maxWidth: 650)
                 .frame(maxWidth: .infinity)
             }
-            .background(Color.yarSubject95)
+            .background(Color.guestBackground)
             .navigationTitle("Контакты")
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: scenePhase) { phase in
@@ -69,34 +70,35 @@ struct ContactActions: View {
             Text("ЖДЁМ В ГОСТИ").font(.yarGuestTitle).accessibilityAddTraits(.isHeader)
             Text(VenueDetails.address).font(.title3.weight(.medium)).textSelection(.enabled)
             Text("Хостес · " + VenueDetails.phone).font(.body)
-                .foregroundColor(.yarSubject20).textSelection(.enabled)
+                .foregroundColor(.guestMuted).textSelection(.enabled)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { actions }
                 VStack(spacing: 10) { actions }
             }
             .buttonStyle(.plain)
         }
+        .foregroundColor(.guestText)
     }
 
     @ViewBuilder private var actions: some View {
         Link(destination: VenueDetails.routeURL) {
-            action("Маршрут", "location.fill", .yarSecondary)
+            action("Маршрут", "location.fill", .guestActive)
         }
         .accessibilityHint("Открывает маршрут в Яндекс Картах")
         .accessibilityIdentifier("contacts.route")
         Link(destination: VenueDetails.phoneURL) {
-            action("Позвонить", "phone.fill", .yarSubject80)
+            action("Позвонить", "phone.fill", .guestRaised)
         }
         .accessibilityHint(VenueDetails.phone)
         .accessibilityIdentifier("contacts.callHostess")
     }
 
     private func action(_ title: String, _ icon: String, _ color: Color) -> some View {
-        Label(title, systemImage: icon).font(.headline).foregroundColor(.white)
+        Label(title, systemImage: icon).font(.headline).foregroundColor(.guestText)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(color, in: RoundedRectangle(cornerRadius: 14))
+            .guestPanel(color, border: .guestOutline, radius: 10)
     }
 }
 
@@ -111,7 +113,7 @@ private struct YandexMapView: UIViewRepresentable {
         configuration.websiteDataStore = .nonPersistent()
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.isOpaque = false
-        view.backgroundColor = UIColor(Color.yarSubject90)
+        view.backgroundColor = UIColor(Color.guestSurface)
         view.navigationDelegate = context.coordinator
         context.coordinator.attach(view, retryID: retryID)
         return view

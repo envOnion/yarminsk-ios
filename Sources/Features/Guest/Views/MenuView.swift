@@ -22,8 +22,9 @@ public struct MenuView: View {
                     }
                 }
             }
-            .background(Color.yarSubject95)
-            .tint(.yarMint)
+            .foregroundColor(.guestText)
+            .background(Color.guestBackground)
+            .tint(.guestAccent)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -52,17 +53,17 @@ struct MenuBrowser: View {
                 categoryPicker
             }
             .padding(.horizontal, 16).padding(.top, 8)
-            Divider()
+            Divider().overlay(Color.guestLine)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     Text("Меню обновлено " + menu.displayDate)
-                        .font(.footnote).foregroundColor(.yarSubject20)
+                        .font(.footnote).foregroundColor(.guestMuted)
                     if categories.isEmpty { emptyResults }
                     ForEach(categories) { category in
                         MenuGroupView(category: category)
                     }
                     Text("Наличие блюд и состав уточняйте у хостеса.")
-                        .font(.footnote).foregroundColor(.yarSubject20)
+                        .font(.footnote).foregroundColor(.guestMuted)
                 }
                 .padding(16)
             }
@@ -94,17 +95,18 @@ struct MenuBrowser: View {
             }
         }
         .padding(3)
-        .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 16))
+        .guestPanel(.guestSurface, radius: 11)
     }
 
     @ViewBuilder private var serviceButtons: some View {
         ForEach(MenuService.allCases, id: \.self) { value in
             Button { select(value) } label: {
-                Text(value.title).font(.subheadline.weight(.semibold))
+                Text(value.title).font(.subheadline.weight(service == value ? .bold : .medium))
                     .fixedSize().padding(.horizontal, 8)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .foregroundColor(service == value ? .yarSubject95 : .white)
-                    .background(service == value ? Color.yarMint : .clear, in: RoundedRectangle(cornerRadius: 13))
+                    .foregroundColor(service == value ? .guestText : .guestAccent)
+                    .guestPanel(service == value ? .guestActive : .clear,
+                                border: service == value ? .guestOutline : .clear, radius: 8)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -114,8 +116,8 @@ struct MenuBrowser: View {
 
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundColor(.yarSubject20).accessibilityHidden(true)
-            TextField("Поиск", text: $query, prompt: Text(typeSize.isAccessibilitySize ? "Поиск" : "Блюдо или ингредиент").foregroundColor(.yarSubject30))
+            Image(systemName: "magnifyingglass").foregroundColor(.guestMuted).accessibilityHidden(true)
+            TextField("Поиск", text: $query, prompt: Text(typeSize.isAccessibilitySize ? "Поиск" : "Блюдо или ингредиент").foregroundColor(.guestMuted))
                 .textFieldStyle(.plain)
                 .font(.body).frame(minHeight: 44).focused($editing).submitLabel(.search)
                 .autocorrectionDisabled().textInputAutocapitalization(.never)
@@ -134,8 +136,7 @@ struct MenuBrowser: View {
         }
         .padding(.leading, 14).padding(.trailing, 6)
         .frame(minHeight: 48)
-        .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(editing ? Color.yarMint : .yarSubject60))
+        .guestPanel(.guestSurface, border: editing ? .guestAccent : .guestOutline, radius: 9)
     }
 
     private var scopeTitle: String {
@@ -197,7 +198,7 @@ struct MenuBrowser: View {
                 .accessibilityIdentifier("menu.resetFilter")
             }
         }
-        .font(.subheadline.weight(.medium)).foregroundColor(.yarMint)
+        .font(.subheadline.weight(.medium)).foregroundColor(.guestAccent)
     }
 
     private var emptyResults: some View {
@@ -219,16 +220,18 @@ struct MenuGroupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(category.title.uppercased()).font(.yarSection).accessibilityAddTraits(.isHeader)
+            Text(category.title.uppercased()).font(.yarSection).foregroundColor(.guestAccent).accessibilityAddTraits(.isHeader)
             if let hours = category.note {
-                Text(hours).font(.subheadline).foregroundColor(.yarSubject20)
+                Text(hours).font(.subheadline).foregroundColor(.guestMuted)
             }
+            Divider().overlay(Color.guestLine)
             ForEach(category.items) { item in
                 NavigationLink(value: item.id) {
                     DishRow(item: item)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("menu.item." + item.id)
+                Divider().overlay(Color.guestLine)
             }
         }
     }
@@ -241,18 +244,18 @@ struct DishRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(item.name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.footnote).foregroundColor(.yarSubject30)
+                Image(systemName: "chevron.right").font(.footnote).foregroundColor(.guestMuted)
                     .accessibilityHidden(true)
             }
             if !item.description.isEmpty {
-                Text(item.description).font(.subheadline).foregroundColor(.yarSubject20)
+                Text(item.description).font(.subheadline).foregroundColor(.guestDescription)
             }
-            Divider()
             VariantList(item: item)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(16)
-        .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 16))
+        .padding(.vertical, 6)
+        .foregroundColor(.guestText)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Открыть карточку")
     }
@@ -282,12 +285,12 @@ private struct VariantList: View {
 
     @ViewBuilder private func size(_ variant: MenuVariant) -> some View {
         if !variant.size.isEmpty {
-            Text(variant.size).font(.body).foregroundColor(.yarSubject20)
+            Text(variant.size).font(.body).foregroundColor(.guestMuted)
         }
     }
 
     private func price(_ variant: MenuVariant) -> some View {
-        Text(variant.formattedPrice).font(.headline.monospacedDigit()).foregroundColor(.yarMint)
+        Text(variant.formattedPrice).font(.headline.monospacedDigit()).foregroundColor(.guestText)
     }
 }
 
@@ -299,7 +302,7 @@ struct DishView: View {
         ScrollView {
             DishContent(item: item, category: category)
         }
-        .background(Color.yarSubject95)
+        .background(Color.guestBackground)
         .navigationTitle(category.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -314,31 +317,32 @@ struct DishContent: View {
         VStack(alignment: .leading, spacing: 18) {
             Text(item.name).font(.title.bold()).accessibilityAddTraits(.isHeader)
             if let hours = category.note {
-                Label(hours, systemImage: "clock").foregroundColor(.yarSubject20)
+                Label(hours, systemImage: "clock").foregroundColor(.guestMuted)
             }
             VStack(alignment: .leading, spacing: 12) {
                 VariantList(item: item)
             }
-            .padding(18).background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 16))
+            .padding(18).guestPanel(.guestRaised)
             if item.variants.allSatisfy({ $0.size.isEmpty }) {
-                Text("Размер порции не указан.").foregroundColor(.yarSubject20)
+                Text("Размер порции не указан.").foregroundColor(.guestMuted)
             }
             if !item.description.isEmpty {
                 Text(item.description).font(.body)
             }
             if !item.details.isEmpty {
-                Text("СОСТАВ").font(.yarSection).accessibilityAddTraits(.isHeader)
+                Text("СОСТАВ").font(.yarSection).foregroundColor(.guestAccent).accessibilityAddTraits(.isHeader)
                 Text(item.details).font(.body)
             } else if item.description.isEmpty {
-                Text("Состав в меню не указан.").foregroundColor(.yarSubject20)
+                Text("Состав в меню не указан.").foregroundColor(.guestMuted)
             }
-            Divider()
+            Divider().overlay(Color.guestLine)
             Text("Если у вас есть аллергия, уточните состав у хостеса.")
-                .font(.callout).foregroundColor(.yarSubject20)
+                .font(.callout).foregroundColor(.guestMuted)
             Link(destination: VenueDetails.phoneURL) {
                 Label("Позвонить", systemImage: "phone").font(.headline).frame(minHeight: 44)
-            }.foregroundColor(.yarMint)
+            }.foregroundColor(.guestAccent)
         }
+        .foregroundColor(.guestText)
         .padding(20).frame(maxWidth: 650, alignment: .leading).frame(maxWidth: .infinity)
     }
 }

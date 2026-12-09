@@ -78,7 +78,7 @@ firebase deploy --only database --config firebase.json --project yarkalyan-6bbef
 
 ## Меню, политика и удаление аккаунта
 
-Гостевое меню работает из проверенного локального `Resources/Content/menu.json`. Дата сверки видна в приложении. [Импорт и проверка снимка](catalog/README.md) · [Аудит](docs/menu/audit.md) · [Таблица расхождений](docs/menu/comparison.md) · [Приёмка и открытые вопросы](docs/menu/acceptance.md).
+Гостевое меню работает из проверенного локального `Resources/Content/menu.json`. Дата сверки видна в приложении. [Импорт и проверка снимка](catalog/README.md) · [Аудит](docs/menu/audit.md) · [Цвета гостевых экранов](docs/menu/design.md) · [Таблица расхождений](docs/menu/comparison.md) · [Приёмка и открытые вопросы](docs/menu/acceptance.md).
 
 Политики открываются двумя отдельными страницами без интернета с главной, из контактов, регистрации, анкеты и меню аккаунта. «Политика приватности» (`Resources/Content/app-privacy.json`) описывает данные мобильного аккаунта и карты, Firebase, Яндекс Карты и удаление. «Политика конфиденциальности» (`Resources/Content/privacy-policy.json`) содержит русский перевод всех десяти разделов политики оператора из https://yarkalyan.by/appprivacy с сохранением структуры, условий и даты вступления в силу оригинала. У документов отдельные кнопки и взаимные ссылки.
 

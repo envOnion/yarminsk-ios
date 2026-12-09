@@ -72,7 +72,30 @@ public extension LinearGradient {
     )
 }
 
-public extension Color {
-    // The light accent keeps prices, selection and icons legible on both guest surfaces.
-    static let yarMint = Color(red: 143/255, green: 224/255, blue: 173/255)
+// Guest surfaces follow the Minsk QR menu. Account and loyalty colors stay independent.
+extension Color {
+    static let guestBackground = guestRGB(0x131715)
+    static let guestSurface = guestRGB(0x19211C)
+    static let guestRaised = guestRGB(0x202722)
+    static let guestText = guestRGB(0xF4F3ED)
+    static let guestDescription = guestRGB(0xBDC5BE)
+    static let guestMuted = guestRGB(0xAEB7B0)
+    static let guestAccent = guestRGB(0xB5D1BD)
+    static let guestActive = guestRGB(0x244B35)
+    static let guestOutline = guestRGB(0x729A80)
+    static let guestLine = guestRGB(0x343C36)
+
+    private static func guestRGB(_ rgb: UInt32) -> Color {
+        Color(.sRGB, red: Double(rgb >> 16) / 255,
+              green: Double((rgb >> 8) & 255) / 255,
+              blue: Double(rgb & 255) / 255, opacity: 1)
+    }
+}
+
+extension View {
+    func guestPanel(_ fill: Color, border: Color = .guestLine, radius: CGFloat = 12) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(fill, in: shape)
+            .overlay(shape.strokeBorder(border, lineWidth: 1).allowsHitTesting(false))
+    }
 }

@@ -4,9 +4,13 @@ import SwiftUI
 public struct PolicyLinksView: View {
     @State private var selectedDocument: PolicyDocument?
     private let alignment: HorizontalAlignment
+    private let font: Font
+    private let color: Color
 
-    public init(alignment: HorizontalAlignment = .center) {
+    public init(alignment: HorizontalAlignment = .center, font: Font = .yarBodyXSRegular, color: Color = .yarSubject40) {
         self.alignment = alignment
+        self.font = font
+        self.color = color
     }
 
     public var body: some View {
@@ -25,8 +29,8 @@ public struct PolicyLinksView: View {
                 .accessibilityIdentifier("policy.\(document.rawValue).open")
             }
         }
-        .font(.yarBodyXSRegular)
-        .foregroundColor(.yarSubject40)
+        .font(font)
+        .foregroundColor(color)
         .buttonStyle(.plain)
         .sheet(item: $selectedDocument) { document in
             PrivacyPolicyView(document: document)
