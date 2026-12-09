@@ -40,9 +40,8 @@ public struct DiscountCardView: View {
                     .cornerRadius(24)
                 }
             }
-            .frame(maxWidth: 480)
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .guestColumn()
+            .padding(.top, 12)
             .padding(.bottom, 32)
         }
         .refreshable {
@@ -54,7 +53,7 @@ public struct DiscountCardView: View {
     // MARK: - Active Card View
 
     private func cardContent(card: DiscountCard) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             ViewThatFits(in: .horizontal) {
                 HStack {
                     tier(card).fixedSize()
@@ -83,19 +82,26 @@ public struct DiscountCardView: View {
             }
             .accessibilityElement(children: .combine)
             Divider().overlay(Color.guestOutline.opacity(0.5))
-            HStack(spacing: 12) {
-                Text(card.cardHolder)
-                    .font(.headline)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Держатель карты, " + card.cardHolder)
-                Spacer(minLength: 0)
-                YarLogoEmblem(height: 24).accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    holder(card).fixedSize()
+                    Spacer(minLength: 0)
+                    YarLogoEmblem(height: 28).accessibilityHidden(true)
+                }
+                holder(card).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .foregroundColor(.guestText)
-        .padding(18)
+        .padding(GuestLayout.panelInset)
         .frame(maxWidth: .infinity)
         .yarPassSurface()
+    }
+
+    private func holder(_ card: DiscountCard) -> some View {
+        Text(card.cardHolder)
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel("Держатель карты, " + card.cardHolder)
     }
 
     private func tier(_ card: DiscountCard) -> some View {
@@ -131,7 +137,7 @@ public struct DiscountCardView: View {
             ShimmerBox(cornerRadius: 8, height: 20).frame(width: 120)
             ShimmerBox(cornerRadius: 8, height: 24)
         }
-        .padding(18)
+        .padding(GuestLayout.panelInset)
         .yarPassSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Карта загружается")

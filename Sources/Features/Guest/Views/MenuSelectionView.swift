@@ -125,14 +125,15 @@ struct SelectionBar: View {
                                 }
                                 VStack(alignment: .leading, spacing: 4) {
                                     title
-                                    amount
+                                    amount.padding(.leading, GuestLayout.leadingIcon + 12)
                                 }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        Image(systemName: "chevron.right").font(.footnote)
+                        Image(systemName: "chevron.right").frame(width: GuestLayout.trailingIcon).font(.footnote)
                     }
                     .font(.headline).foregroundColor(.guestText)
-                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .padding(.horizontal, GuestLayout.panelInset).padding(.vertical, 12)
                     .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                     .guestPanel(onHome ? .guestSurface : .guestActive, border: .guestOutline, radius: 15)
                     .contentShape(Rectangle())
@@ -144,9 +145,8 @@ struct SelectionBar: View {
                 .accessibilityIdentifier("choice.open")
             }
         }
-        .padding(.top, onHome && hasContent ? 10 : 0)
-        .frame(maxWidth: 668)
-        .padding(.horizontal, onHome ? 0 : 16)
+        .padding(.top, onHome && hasContent ? 12 : 0)
+        .guestColumn(inset: !onHome)
         .padding(.vertical, !onHome && hasContent ? 8 : 0)
         .frame(maxWidth: .infinity)
         .background(Color.guestBackground)
@@ -164,7 +164,11 @@ struct SelectionBar: View {
     }
 
     private var title: some View {
-        Label(selection.summaryTitle, systemImage: selection.hasMissing ? "exclamationmark.triangle" : "list.bullet")
+        HStack(spacing: 12) {
+            Image(systemName: selection.hasMissing ? "exclamationmark.triangle" : "list.bullet")
+                .frame(width: GuestLayout.leadingIcon)
+            Text(selection.summaryTitle)
+        }
     }
 
     private var amount: some View {
@@ -239,11 +243,11 @@ struct SelectionList: View {
                 }
                 if typeSize.isAccessibilitySize { summary }
             }
-            .padding(20).frame(maxWidth: 700, alignment: .leading).frame(maxWidth: .infinity)
+            .padding(.vertical, 20).guestColumn()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize {
-                summary.frame(maxWidth: 660).padding(.horizontal, 20).padding(.vertical, 8)
+                summary.guestColumn().padding(.vertical, 8)
                     .frame(maxWidth: .infinity).background(Color.guestBackground)
             }
         }

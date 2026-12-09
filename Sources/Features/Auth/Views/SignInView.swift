@@ -131,9 +131,7 @@ public struct SignInView: View {
                         }
                         .padding(.top, 12)
                     }
-                    .frame(maxWidth: 520)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 24)
+                    .guestColumn()
                     .padding(.top, 16)
                     .padding(.bottom, 32)
                 }
@@ -151,12 +149,13 @@ public struct SignInView: View {
                 Image(systemName: "chevron.left").font(.headline)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("Назад")
             Text("Вход").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Spacer()
         }
         .foregroundColor(.guestText)
-        .padding(.horizontal, 12).padding(.vertical, 8)
+        .guestColumn().padding(.vertical, 8)
     }
 
     // MARK: - Error Banner

@@ -18,30 +18,34 @@ public struct EntryView: View {
     public var body: some View {
         GeometryReader { viewport in
             ScrollView {
-                VStack(spacing: 20) {
-                    Spacer(minLength: 12)
-                    YarLogoEmblem(height: 48).accessibilityLabel("Яр Минск")
+                VStack(spacing: 0) {
+                    GuestBrandHeader(size: viewport.size)
                     VStack(alignment: .leading, spacing: 12) {
-                        Image(systemName: "qrcode")
-                            .font(.largeTitle)
-                            .foregroundStyle(Color.passSage)
-                            .accessibilityHidden(true)
-                        Text("Моя карта").font(.title.bold()).accessibilityAddTraits(.isHeader)
+                        HStack(spacing: 12) {
+                            Text("Моя карта").font(.title.bold()).accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
+                            Image(systemName: "qrcode")
+                                .font(.system(size: 32, weight: .medium))
+                                .frame(width: GuestLayout.trailingIcon)
+                                .foregroundStyle(Color.passSage)
+                                .accessibilityHidden(true)
+                        }
                         Text("Войдите, чтобы показать QR-код при расчёте. Если вы у нас впервые, создайте аккаунт.")
                             .font(.body).foregroundColor(.guestDescription)
                     }
-                    .padding(22).frame(maxWidth: .infinity, alignment: .leading).yarPassSurface()
+                    .padding(GuestLayout.panelInset).frame(maxWidth: .infinity, alignment: .leading).yarPassSurface()
                     VStack(spacing: 12) {
                         PrimaryButton("Войти") { handleSignInTap() }
                         OutlineButton("Зарегистрироваться", borderColor: .primary) { handleSignUpTap() }
                     }
-                    Spacer(minLength: 8)
+                    .padding(.top, 20)
+                    Spacer(minLength: 16)
                     PolicyMenu()
                 }
                 .foregroundColor(.guestText)
-                .padding(20)
-                .frame(maxWidth: 540, minHeight: viewport.size.height)
-                .frame(maxWidth: .infinity)
+                .padding(.bottom, 12)
+                .frame(minHeight: viewport.size.height)
+                .guestColumn()
             }
         }
         .background(Color.guestBackground)

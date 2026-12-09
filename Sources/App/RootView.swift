@@ -97,6 +97,12 @@ struct GuestTabs<Loyalty: View>: View {
     @State private var selectedTab: GuestTab = .home
 
     var body: some View {
+        GeometryReader { viewport in
+            tabs.environment(\.guestMargin, GuestLayout.margin(width: viewport.size.width))
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $selectedTab) {
             GuestHomeView(onMenu: { selectedTab = .menu }, onContacts: { selectedTab = .contacts },
                           onLoyalty: { selectedTab = .loyalty }, cardHint: cardHint, selection: catalog.selection)

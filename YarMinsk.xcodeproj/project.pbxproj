@@ -63,6 +63,7 @@
 		A7D592532996167981320B32 /* PhoneInputField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166517DE53939457C2B2233D /* PhoneInputField.swift */; };
 		AD3A819AC3C4997F2E3D35CB /* MockDiscountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397C58D668F2746F183682ED /* MockDiscountService.swift */; };
 		AFB15276CAFC768FB0D38E0A /* Color+Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 293089D9AA2E9125574DD165 /* Color+Theme.swift */; };
+		DD6F171B040BBE11816C7AE2 /* GuestLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 813D42B13CFC490744BD28BA /* GuestLayout.swift */; };
 		B1727669181DB58B92D11240 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A3DB30E9377D8C201A3E71 /* SignInView.swift */; };
 		B24BE1E12895AE47881E4BFC /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 46BF749C73D3D978B5AE78A9 /* GoogleSignInSwift */; };
 		B4A21B876CE0E2D31D429F61 /* YarCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122084F394E268F83701213E /* YarCheckbox.swift */; };
@@ -131,6 +132,7 @@
 		27BAAE2F53E0339D86231552 /* YarLogoEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YarLogoEmblem.swift; sourceTree = "<group>"; };
 		2817FAF033DE5823F9803527 /* appleLogo.svg */ = {isa = PBXFileReference; path = appleLogo.svg; sourceTree = "<group>"; };
 		293089D9AA2E9125574DD165 /* Color+Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Theme.swift"; sourceTree = "<group>"; };
+		813D42B13CFC490744BD28BA /* GuestLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GuestLayout.swift"; sourceTree = "<group>"; };
 		299A57ACFF81A20ECBA141C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		29FE3EFF8C87081ABE935077 /* AccountDeletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionView.swift; sourceTree = "<group>"; };
 		2D8603AE8EB1D43D2F1A0856 /* MapLoadState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLoadState.swift; sourceTree = "<group>"; };
@@ -244,6 +246,7 @@
 			isa = PBXGroup;
 			children = (
 				293089D9AA2E9125574DD165 /* Color+Theme.swift */,
+				813D42B13CFC490744BD28BA /* GuestLayout.swift */,
 				7AAB10394575013EFC78E091 /* Font+Oswald.swift */,
 			);
 			path = Tokens;
@@ -681,6 +684,7 @@
 				28135F7F63C6E16DD90BC3DF /* AuthSession.swift in Sources */,
 				4A1292EE2A0CE27DA6A2A034 /* AuthViewModel.swift in Sources */,
 				AFB15276CAFC768FB0D38E0A /* Color+Theme.swift in Sources */,
+				DD6F171B040BBE11816C7AE2 /* GuestLayout.swift in Sources */,
 				885DC75CC550DDB2F1B3F54B /* ContactsView.swift in Sources */,
 				F52E48EE16CCA451594DE5F9 /* DiscountCard.swift in Sources */,
 				18BFCA3A98C3BBB4FBAE062F /* DiscountCardView.swift in Sources */,

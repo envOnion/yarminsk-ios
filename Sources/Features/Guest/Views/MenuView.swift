@@ -61,7 +61,7 @@ struct MenuBrowser: View {
                 searchField
                 categoryPicker
             }
-            .padding(.horizontal, 16).padding(.top, 8)
+            .guestColumn().padding(.top, 8)
             Divider().overlay(Color.guestLine)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
@@ -88,12 +88,11 @@ struct MenuBrowser: View {
                     Text("Наличие блюд и состав уточняйте у хостеса.")
                         .font(.footnote).foregroundColor(.guestMuted)
                 }
-                .padding(16)
+                .padding(.vertical, 16).guestColumn()
             }
             .scrollDismissesKeyboard(.interactively)
             .id([service.rawValue, categoryID ?? "", query])
         }
-        .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !editing { SelectionBar(selection: selection) }
@@ -371,6 +370,6 @@ struct DishContent: View {
             }.foregroundColor(.guestAccent)
         }
         .foregroundColor(.guestText)
-        .padding(20).frame(maxWidth: 650, alignment: .leading).frame(maxWidth: .infinity)
+        .padding(.vertical, 20).guestColumn()
     }
 }

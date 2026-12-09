@@ -50,7 +50,7 @@ public struct AccountDeletionView: View {
                     }
                     .disabled(viewModel.isDeleting || (viewModel.provider == .password && password.isEmpty))
                 }
-                .padding(24)
+                .padding(.vertical, 24).guestColumn()
             }
             .background(Color.yarSubject95)
             .navigationTitle("АККАУНТ")

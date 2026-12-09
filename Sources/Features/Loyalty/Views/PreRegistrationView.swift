@@ -118,7 +118,7 @@ public struct PreRegistrationView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
-            .padding(.horizontal, 24)
+            .guestColumn()
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.yarSubject95.ignoresSafeArea())

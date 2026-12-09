@@ -27,28 +27,22 @@ struct GuestHomeContent: View {
     var body: some View {
         GeometryReader { viewport in
             // The tab bar and safe areas are already outside the available height.
-            let room = min(1, max(0, (viewport.size.height - 480) / 320))
+            let room = typeSize.isAccessibilitySize ? 0 : GuestLayout.room(height: viewport.size.height)
             ScrollView {
                 VStack(spacing: 0) {
-                    Spacer(minLength: 14).frame(maxHeight: 18 + 46 * room + max(0, viewport.size.height - 760) * 0.45)
-                    YarLogoEmblem(height: 38 + 12 * room)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Яр Минск")
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 16).frame(maxHeight: 22 + 24 * room)
-                    card(minHeight: 100 + 58 * room)
+                    GuestBrandHeader(size: viewport.size)
+                    card(minHeight: 94 + 58 * room)
                     menu.padding(.top, 12)
                     if let selection {
                         SelectionBar(selection: selection, onHome: true)
                     }
-                    Spacer(minLength: 16).frame(maxHeight: 20 + 30 * room)
-                    contacts(rowHeight: 52 + 12 * room)
+                    Spacer(minLength: 12).frame(maxHeight: 16 + 28 * room)
+                    contacts(rowHeight: 46 + 18 * room)
                     Spacer(minLength: 8)
                     PolicyMenu().accessibilityIdentifier("guest.documents").padding(.bottom, 4 + 8 * room)
                 }
-                .padding(.horizontal, viewport.size.width < 350 ? 16 : 20)
-                .frame(maxWidth: 600, minHeight: viewport.size.height)
-                .frame(maxWidth: .infinity)
+                .frame(minHeight: viewport.size.height)
+                .guestColumn()
             }
         }
         .background(Color.guestBackground)
@@ -69,16 +63,12 @@ struct GuestHomeContent: View {
                 if !typeSize.isAccessibilitySize {
                     Image(systemName: "qrcode").font(.system(size: 32, weight: .medium))
                         .foregroundStyle(Color.passSage)
-                        .frame(width: 56, height: 56)
+                        .frame(width: GuestLayout.trailingIcon, height: 44)
                         .accessibilityHidden(true)
                 }
             }
-            .padding(20)
+            .padding(.horizontal, GuestLayout.panelInset).padding(.vertical, 16)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-            .background(alignment: .trailing) {
-                YarLogoEmblem(height: 118).opacity(0.05).offset(x: 38, y: -16)
-                    .accessibilityHidden(true).allowsHitTesting(false)
-            }
             .yarPassSurface()
             .contentShape(Rectangle())
         }
@@ -88,14 +78,14 @@ struct GuestHomeContent: View {
     private var menu: some View {
         Button(action: onMenu) {
             HStack(spacing: 12) {
-                Image(systemName: "fork.knife").accessibilityHidden(true)
+                Image(systemName: "fork.knife").frame(width: GuestLayout.leadingIcon).accessibilityHidden(true)
                 Text("Открыть меню").fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.right").accessibilityHidden(true)
+                Image(systemName: "arrow.right").frame(width: GuestLayout.trailingIcon).accessibilityHidden(true)
             }
             .font(.headline)
             .foregroundColor(.white)
-            .padding(.horizontal, 20).padding(.vertical, 12)
+            .padding(.horizontal, GuestLayout.panelInset).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 56)
             .guestPanel(.guestActive, border: .guestOutline, radius: 15)
             .contentShape(Rectangle())
@@ -109,16 +99,16 @@ struct GuestHomeContent: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(VenueDetails.street).font(.title2.bold())
-                        Label(VenueDetails.city + " · " + VenueDetails.hours, systemImage: "clock")
+                        Text(VenueDetails.city + " · " + VenueDetails.hours)
                             .font(.subheadline).foregroundColor(.guestMuted)
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote).foregroundColor(.guestMuted)
+                    Image(systemName: "chevron.right").frame(width: GuestLayout.trailingIcon).font(.footnote).foregroundColor(.guestMuted)
                         .accessibilityHidden(true)
                 }
-                .padding(.vertical, 18).contentShape(Rectangle())
+                .padding(.vertical, 16).contentShape(Rectangle())
             }
             .accessibilityLabel(VenueDetails.address + ", " + VenueDetails.hours)
             .accessibilityHint("Открыть контакты и карту местности")
@@ -134,16 +124,16 @@ struct GuestHomeContent: View {
             }
             .accessibilityLabel("Позвонить, " + VenueDetails.phone)
         }
-        .padding(.horizontal, 18).padding(.bottom, 4)
+        .padding(.horizontal, GuestLayout.panelInset).padding(.bottom, 4)
         .guestPanel(.guestSurface, radius: 18)
     }
 
     private func row(_ title: String, icon: String, height: CGFloat) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).foregroundColor(.guestAccent).frame(width: 22).accessibilityHidden(true)
+            Image(systemName: icon).foregroundColor(.guestAccent).frame(width: GuestLayout.leadingIcon).accessibilityHidden(true)
             Text(title).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Image(systemName: "arrow.up.right").font(.footnote).foregroundColor(.guestMuted).accessibilityHidden(true)
+            Image(systemName: "arrow.up.right").frame(width: GuestLayout.trailingIcon).font(.footnote).foregroundColor(.guestMuted).accessibilityHidden(true)
         }
         .font(.body.weight(.medium))
         .padding(.vertical, 8).frame(minHeight: height).contentShape(Rectangle())

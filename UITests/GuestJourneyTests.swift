@@ -22,6 +22,22 @@ final class GuestJourneyTests: XCTestCase {
         add(attachment)
     }
 
+    func testHomeAlignmentAndVisiblePrimaryActions() {
+        let card = element("guest.openCard")
+        let menu = element("guest.openMenu")
+        let contacts = element("guest.contacts")
+        let mark = element("guest.emblem")
+        XCTAssertTrue(card.isHittable)
+        XCTAssertTrue(menu.isHittable)
+        XCTAssertEqual(mark.frame.midX, card.frame.midX, accuracy: 1)
+        XCTAssertLessThanOrEqual(mark.frame.maxY, card.frame.minY)
+        XCTAssertEqual(card.frame.minX, menu.frame.minX, accuracy: 1)
+        XCTAssertEqual(card.frame.maxX, menu.frame.maxX, accuracy: 1)
+        XCTAssertEqual(contacts.frame.midX, card.frame.midX, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(menu.frame.height, 44)
+        XCTAssertLessThanOrEqual(card.frame.width, 561)
+    }
+
     func testHomeAndContactActionsAreAvailableWithoutSigningIn() {
         XCTAssertTrue(element("guest.openMenu").isHittable)
         XCTAssertTrue(element("guest.openCard").isHittable)

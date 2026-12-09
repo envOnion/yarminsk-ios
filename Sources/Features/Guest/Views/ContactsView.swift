@@ -60,9 +60,8 @@ public struct ContactsView: View {
                             .font(.footnote).foregroundColor(.guestMuted).frame(minHeight: 44)
                     }
                 }
-                .padding(20)
-                .frame(maxWidth: 650)
-                .frame(maxWidth: .infinity)
+                .padding(.vertical, 20)
+                .guestColumn()
             }
             .background(Color.guestBackground)
             .navigationTitle("Контакты")

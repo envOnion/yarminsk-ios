@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Top navigation bar for Home screen with user avatar, brand emblem, and drawer toggle.
+/// Equal side slots keep the title centered as the profile changes.
 public struct HomeAppBar: View {
     public let photoUrl: URL?
     public let onMenuTapped: () -> Void
@@ -16,11 +16,10 @@ public struct HomeAppBar: View {
     public var body: some View {
         HStack(alignment: .center) {
             // Left: User Avatar Circle
-            avatarView.accessibilityHidden(true)
+            avatarView.frame(width: 44, height: 44).accessibilityHidden(true)
 
             Spacer()
 
-            // Center: Sanitized Logo Emblem
             Text("Моя карта").font(.headline).foregroundColor(.guestText).accessibilityAddTraits(.isHeader)
 
             Spacer()
@@ -36,7 +35,7 @@ public struct HomeAppBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Меню профиля")
         }
-        .padding(.horizontal, 20)
+        .guestColumn()
         .padding(.vertical, 10)
         .background(Color.yarSubject95)
     }

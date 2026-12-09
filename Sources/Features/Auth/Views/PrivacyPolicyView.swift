@@ -65,7 +65,7 @@ private struct PolicyPage: View {
                 Link("Написать оператору", destination: URL(string: "mailto:kalyannaviesd@gmail.com")!)
                     .frame(minHeight: 44)
             }
-            .padding(24)
+            .padding(.vertical, 24).guestColumn()
         }
         .background(Color.yarSubject95)
         .navigationTitle(document.title)
