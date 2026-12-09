@@ -61,9 +61,7 @@ struct PolicyMenu: View {
         .accessibilityIdentifier("guest.documents")
         .accessibilityHint("Политика приватности и политика конфиденциальности")
         .sheet(item: $document) { PrivacyPolicyView(document: $0) }
-        // Align the centre of the 44 pt target with the arrows in the contact rows.
-        .padding(.trailing, GuestLayout.panelInset + (GuestLayout.trailingIcon - targetSize) / 2)
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .frame(maxWidth: .infinity, alignment: .center)
         .padding(.vertical, 4)
     }
 }

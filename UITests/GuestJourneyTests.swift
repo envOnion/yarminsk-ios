@@ -38,7 +38,7 @@ final class GuestJourneyTests: XCTestCase {
         XCTAssertLessThanOrEqual(card.frame.width, 561)
     }
 
-    func testDocumentsBelowContactsShowBothPolicies() {
+    func testCenteredDocumentsBelowContactsShowBothPolicies() {
         let documents = element("guest.documents")
         let phone = element("guest.call")
         if !documents.isHittable { app.swipeUp() }
@@ -47,7 +47,7 @@ final class GuestJourneyTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(documents.frame.width, 44)
         XCTAssertGreaterThanOrEqual(documents.frame.height, 44)
         XCTAssertGreaterThanOrEqual(documents.frame.minY, phone.frame.maxY)
-        XCTAssertGreaterThan(documents.frame.midX, phone.frame.midX)
+        XCTAssertEqual(documents.frame.midX, phone.frame.midX, accuracy: 1)
         XCTAssertLessThanOrEqual(documents.frame.maxY, app.tabBars.firstMatch.frame.minY)
         documents.tap()
         for title in ["Политика приватности", "Политика конфиденциальности"] {
