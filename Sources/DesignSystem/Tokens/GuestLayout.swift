@@ -50,8 +50,8 @@ extension View {
     }
 }
 
-/// Keep the mark and the first card in the same place on Home and guest entry.
-/// Spacing depends on the viewport, so adding a dish does not move the header.
+/// The menu shares the logo row without affecting the centre of the artwork.
+/// Keep the two accessibility elements separate so the menu is reachable.
 struct GuestBrandHeader: View {
     let size: CGSize
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -59,14 +59,18 @@ struct GuestBrandHeader: View {
     var body: some View {
         let compact = typeSize.isAccessibilitySize
         let room = compact ? 0 : GuestLayout.room(height: size.height)
-        let extra = compact ? 0 : max(0, size.height - 760) * 0.45
-        YarLogoEmblem(height: compact ? 54 : GuestLayout.emblemHeight(in: size))
-            .frame(maxWidth: .infinity)
-            .padding(.top, 14 + 52 * room + extra)
-            .padding(.bottom, 10 + 22 * room)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Яр Минск")
-            .accessibilityIdentifier("guest.emblem")
-            .accessibilityAddTraits(.isHeader)
+        let extra = compact ? 0 : max(0, size.height - 760) * 0.42
+        ZStack(alignment: .trailing) {
+            YarLogoEmblem(height: compact ? 54 : GuestLayout.emblemHeight(in: size))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Яр Минск")
+                .accessibilityIdentifier("guest.emblem")
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity)
+            PolicyMenu()
+        }
+        // Keep both primary actions stationary when a selection appears below them.
+        .padding(.top, 12 + 82 * room + extra)
+        .padding(.bottom, 10 + 42 * room)
     }
 }

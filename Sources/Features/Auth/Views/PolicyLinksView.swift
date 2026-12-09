@@ -48,15 +48,16 @@ struct PolicyMenu: View {
                     .accessibilityIdentifier("policy.\(policy.rawValue).open")
             }
         } label: {
-            HStack(spacing: 6) {
-                Text("Документы")
-                Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
-            }
-            .font(.footnote.weight(.medium)).foregroundColor(.guestMuted)
-            .frame(minHeight: 44).padding(.horizontal, 12).contentShape(Rectangle())
+            Image(systemName: "doc.text")
+                .font(.system(size: 19, weight: .regular))
+                .foregroundColor(.guestMuted)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
+        .accessibilityLabel("Документы")
+        .accessibilityIdentifier("guest.documents")
         .accessibilityHint("Политика приватности и политика конфиденциальности")
         .sheet(item: $document) { PrivacyPolicyView(document: $0) }
     }

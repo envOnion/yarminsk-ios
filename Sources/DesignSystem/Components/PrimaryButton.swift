@@ -39,7 +39,7 @@ public struct PrimaryButton: View {
                     .font(.headline)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .foregroundColor(.yarSubject00)
+                    .foregroundColor(.guestText)
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
             .padding(.vertical, 12)
@@ -47,6 +47,11 @@ public struct PrimaryButton: View {
             .padding(.horizontal, isFullWidth ? 16 : 28)
             .background(Color.guestActive)
             .cornerRadius(isPill ? 27 : cornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: isPill ? 27 : cornerRadius)
+                    .strokeBorder(Color.guestOutline, lineWidth: 1)
+                    .allowsHitTesting(false)
+            )
             .opacity(isEnabled && !isLoading ? 1.0 : 0.45)
         }
         .disabled(!isEnabled || isLoading)

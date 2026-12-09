@@ -31,15 +31,14 @@ struct GuestHomeContent: View {
             ScrollView {
                 VStack(spacing: 0) {
                     GuestBrandHeader(size: viewport.size)
-                    card(minHeight: 94 + 58 * room)
+                    card(minHeight: 80 + 72 * room)
                     menu.padding(.top, 12)
                     if let selection {
                         SelectionBar(selection: selection, onHome: true)
                     }
-                    Spacer(minLength: 12).frame(maxHeight: 16 + 28 * room)
-                    contacts(rowHeight: 46 + 18 * room)
-                    Spacer(minLength: 8)
-                    PolicyMenu().accessibilityIdentifier("guest.documents").padding(.bottom, 4 + 8 * room)
+                    Spacer(minLength: 12).frame(maxHeight: 38 + 22 * room)
+                    contacts(rowHeight: 46 + 22 * room)
+                    Spacer(minLength: 12)
                 }
                 .frame(minHeight: viewport.size.height)
                 .guestColumn()
@@ -84,7 +83,7 @@ struct GuestHomeContent: View {
                 Image(systemName: "arrow.right").frame(width: GuestLayout.trailingIcon).accessibilityHidden(true)
             }
             .font(.headline)
-            .foregroundColor(.white)
+            .foregroundColor(.guestText)
             .padding(.horizontal, GuestLayout.panelInset).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 56)
             .guestPanel(.guestActive, border: .guestOutline, radius: 15)

@@ -7,6 +7,7 @@ if [[ $# -gt 1 ]]; then
     exit 2
 fi
 python3 scripts/test_menu.py
+python3 scripts/check_guest_contrast.py
 bash scripts/verify_clean_code.sh
 plutil -lint YarMinsk.xcodeproj/project.pbxproj Resources/Info.plist Configuration/YarMinsk.entitlements
 find Sources Tests UITests -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse

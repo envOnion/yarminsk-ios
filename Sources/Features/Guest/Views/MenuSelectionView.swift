@@ -79,7 +79,7 @@ private struct QuantityButtons: View {
         }
         .font(.headline)
         .buttonStyle(.plain)
-        .foregroundColor(quantity == 0 ? .guestAccent : .white)
+        .foregroundColor(quantity == 0 ? .guestAccent : .guestText)
         .guestPanel(quantity == 0 ? .guestRaised : .guestActive, border: .guestOutline, radius: 16)
     }
 }

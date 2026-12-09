@@ -38,6 +38,22 @@ final class GuestJourneyTests: XCTestCase {
         XCTAssertLessThanOrEqual(card.frame.width, 561)
     }
 
+    func testDocumentsShareHeaderAndShowBothPolicies() {
+        let documents = element("guest.documents")
+        let mark = element("guest.emblem")
+        XCTAssertTrue(documents.isHittable)
+        XCTAssertEqual(documents.label, "Документы")
+        XCTAssertGreaterThanOrEqual(documents.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(documents.frame.height, 44)
+        XCTAssertEqual(documents.frame.midY, mark.frame.midY, accuracy: 2)
+        XCTAssertGreaterThan(documents.frame.midX, mark.frame.midX)
+        documents.tap()
+        for title in ["Политика приватности", "Политика конфиденциальности"] {
+            let policy = app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(policy.waitForExistence(timeout: 4))
+        }
+    }
+
     func testHomeAndContactActionsAreAvailableWithoutSigningIn() {
         XCTAssertTrue(element("guest.openMenu").isHittable)
         XCTAssertTrue(element("guest.openCard").isHittable)

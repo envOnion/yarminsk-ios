@@ -39,11 +39,9 @@ public struct EntryView: View {
                         OutlineButton("Зарегистрироваться", borderColor: .primary) { handleSignUpTap() }
                     }
                     .padding(.top, 20)
-                    Spacer(minLength: 16)
-                    PolicyMenu()
+                    Spacer(minLength: 12)
                 }
                 .foregroundColor(.guestText)
-                .padding(.bottom, 12)
                 .frame(minHeight: viewport.size.height)
                 .guestColumn()
             }

@@ -72,20 +72,20 @@ public extension LinearGradient {
     )
 }
 
-// Shared graphite surfaces. Keep the loyalty tier gradients independent.
+// Published home page neutrals and menu green. QR and tier colours are independent.
 extension Color {
-    static let guestBackground = guestRGB(0x101113)
-    static let guestSurface = guestRGB(0x1C1E21)
-    static let guestRaised = guestRGB(0x26292D)
-    static let guestText = guestRGB(0xF7F6F1)
-    static let guestDescription = guestRGB(0xD0D2D5)
-    static let guestMuted = guestRGB(0xB9BBBF)
-    static let guestAccent = guestRGB(0x74D1A5)
-    static let guestActive = guestRGB(0x096544)
-    static let guestOutline = guestRGB(0x83A595)
-    static let guestLine = guestRGB(0x3B3D40)
+    static let guestBackground = guestRGB(0x101010)
+    static let guestSurface = guestRGB(0x191B19)
+    static let guestRaised = guestRGB(0x212820)
+    static let guestText = guestRGB(0xFBF6ED)
+    static let guestDescription = guestRGB(0xD9E3DC)
+    static let guestMuted = guestRGB(0xC6C9C4)
+    static let guestAccent = guestRGB(0x7BC894)
+    static let guestActive = guestRGB(0x244B35)
+    static let guestOutline = guestRGB(0x729A80)
+    static let guestLine = guestRGB(0x39453B)
 
-    static let passGreen = guestRGB(0x153D31)
+    static let passGreen = guestRGB(0x193D2B)
     static let passSage = guestRGB(0xA3B8AC)
     static let passSageHighContrast = guestRGB(0xD3DFD7)
 
