@@ -71,3 +71,8 @@ public extension LinearGradient {
         endPoint: .bottomLeading
     )
 }
+
+public extension Color {
+    // The light accent keeps prices, selection and icons legible on both guest surfaces.
+    static let yarMint = Color(red: 143/255, green: 224/255, blue: 173/255)
+}

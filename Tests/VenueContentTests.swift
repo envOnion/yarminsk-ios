@@ -7,11 +7,70 @@ final class VenueContentTests: XCTestCase {
         let items = menu.categories.flatMap(\.items)
         XCTAssertFalse(items.isEmpty)
         XCTAssertEqual(Set(items.map(\.id)).count, items.count)
-        XCTAssertTrue(items.allSatisfy { !$0.name.isEmpty && $0.price > 0 })
-        let content = (menu.categories.map(\.title) + items.map { $0.name + " " + $0.description }).joined(separator: " ").lowercased()
-        for forbidden in ["кальян", "табак", "курени", "виски", "водка", "текила", "ликер", "ликёр", "вермут", "пиво", "алкогольный", "prosecco", "jameson"] {
+        let variants = items.flatMap(\.variants)
+        XCTAssertEqual(items.count, 107)
+        XCTAssertEqual(variants.count, 123)
+        XCTAssertEqual(Set(variants.map(\.id)).count, variants.count)
+        XCTAssertTrue(variants.allSatisfy { $0.priceKopecks > 0 })
+        let exception = items.filter { $0.id == "item-breakfast-1" && $0.name == "Завтрак Яркальян" }
+        XCTAssertEqual(exception.count, 1)
+        let fields = menu.categories.map(\.title) + items.flatMap { item in
+            [item.id == exception.first?.id ? "" : item.name, item.description, item.details]
+        } + variants.map(\.size)
+        let content = fields.joined(separator: " ").lowercased()
+            .replacingOccurrences(of: "безалкогольный мохито", with: "")
+        for forbidden in ["кальян", "табак", "курени", "виски", "водка", "текила", "ликер", "ликёр",
+                          "вермут", "пиво", "алкогольный", "prosecco", "jameson", "акция", "byn"] {
             XCTAssertFalse(content.contains(forbidden), "Restricted menu content: \(forbidden)")
         }
+    }
+
+    func testPricesAndServiceTimes() throws {
+        let menu = try VenueMenu.load()
+        let tea = try XCTUnwrap(menu.categories.flatMap(\.items).first { $0.name == "Золото Индии" })
+        XCTAssertEqual(tea.variants.map(\.size), ["500 мл", "1 л"])
+        XCTAssertEqual(tea.variants.map(\.formattedPrice), ["14 BYN", "25 BYN"])
+        XCTAssertEqual(MenuVariant(id: "test", size: "", priceKopecks: 1450).formattedPrice, "14,50 BYN")
+        let breakfast = try XCTUnwrap(menu.categories.first { $0.service == .breakfast })
+        XCTAssertEqual(breakfast.items.count, 14)
+        XCTAssertEqual(breakfast.note, "Пн–пт 09:00–12:00 · Сб–вс 09:00–16:00")
+        let lunch = try XCTUnwrap(menu.categories.first { $0.service == .lunch })
+        XCTAssertEqual(lunch.items.count, 9)
+        XCTAssertEqual(lunch.note, "Пн–пт 12:00–16:00")
+        XCTAssertEqual(menu.categories.first { $0.id == "burgers" }?.note, "Пн–пт 16:00–23:00 · Сб–вс 15:00–01:00")
+    }
+
+    func testGlobalSearchDetailsScopeAndEmptyState() throws {
+        let menu = try VenueMenu.load()
+        XCTAssertEqual(menu.filtered(query: "  ", categoryID: nil, browsing: .lunch).map(\.id), ["lunch"])
+        XCTAssertEqual(menu.filtered(query: "шафран", categoryID: nil, browsing: .main).map(\.id), ["breakfast"])
+        XCTAssertEqual(menu.filtered(query: "Вустерский", categoryID: nil).flatMap(\.items).map(\.id), ["item-breakfast-11"])
+        XCTAssertFalse(menu.filtered(query: "щечки хашбраун", categoryID: nil).isEmpty)
+        XCTAssertFalse(menu.filtered(query: "айс латте", categoryID: nil).isEmpty)
+        XCTAssertTrue(menu.filtered(query: "банановый", categoryID: "tea").isEmpty)
+        XCTAssertEqual(menu.filtered(query: "банановый", categoryID: nil, browsing: .main).map(\.id), ["lunch"])
+        XCTAssertTrue(menu.filtered(query: "несуществующееблюдо", categoryID: nil).isEmpty)
+    }
+
+    func testRejectsEmptyDamagedAndDuplicateCatalogs() throws {
+        for raw in ["", "{", "{}", #"{"updatedAt":"2026-12-09","currency":"BYN","categories":[]}"#] {
+            XCTAssertThrowsError(try VenueMenu.decode(Data(raw.utf8)))
+        }
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "menu", withExtension: "json"))
+        let data = try Data(contentsOf: url)
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var groups = try XCTUnwrap(root["categories"] as? [[String: Any]])
+        root["categories"] = groups + groups
+        XCTAssertThrowsError(try VenueMenu.decode(JSONSerialization.data(withJSONObject: root)))
+        groups[0]["items"] = []
+        root["categories"] = groups
+        XCTAssertThrowsError(try VenueMenu.decode(JSONSerialization.data(withJSONObject: root)))
+    }
+
+    func testGuestContactDestinations() {
+        XCTAssertEqual(VenueDetails.phoneURL.absoluteString, "tel:+375291455531")
+        XCTAssertTrue(VenueDetails.routeURL.absoluteString.contains("53.896262%2C27.552560"))
+        XCTAssertEqual(VenueDetails.address, "Минск, ул. Володарского, 18")
     }
 
     func testSearchFindsIngredientsAndCombinesWithCategorySelection() throws {

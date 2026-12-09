@@ -11,29 +11,93 @@ public enum VenueDetails {
     public static let mapReferer = "http://6821147058.ymapapp"
 }
 
+public enum MenuService: String, Decodable, CaseIterable {
+    case main, breakfast, lunch
+
+    public var title: String {
+        switch self {
+        case .main: return "Основное"
+        case .breakfast: return "Завтраки"
+        case .lunch: return "Обеды"
+        }
+    }
+}
+
 public struct VenueMenu: Decodable {
     public let updatedAt: String
+    public let currency: String
     public let categories: [MenuCategory]
 
-    public static func load() throws -> VenueMenu { try BundledContent.load("menu") }
+    public static func load() throws -> VenueMenu {
+        try decode(BundledContent.data("menu"))
+    }
 
-    public func filtered(query: String, categoryID: String?) -> [MenuCategory] {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    static func decode(_ data: Data) throws -> VenueMenu {
+        let menu = try JSONDecoder().decode(Self.self, from: data)
+        let date = DateFormatter()
+        date.locale = Locale(identifier: "en_US_POSIX")
+        date.dateFormat = "yyyy-MM-dd"
+        guard menu.currency == "BYN", let day = date.date(from: menu.updatedAt),
+              date.string(from: day) == menu.updatedAt,
+              Set(menu.categories.map(\.service)) == Set(MenuService.allCases) else { throw InvalidCatalog() }
+        var ids = Set<String>()
+        func unique(_ id: String) -> Bool { !id.isBlank && ids.insert(id).inserted }
+        for group in menu.categories {
+            guard unique(group.id), !group.title.isBlank, !group.items.isEmpty else { throw InvalidCatalog() }
+            var names = Set<String>()
+            for item in group.items {
+                guard unique(item.id), !item.name.isBlank, names.insert(item.name.searchKey).inserted,
+                      !item.variants.isEmpty else { throw InvalidCatalog() }
+                var sizes = Set<String>()
+                for variant in item.variants {
+                    guard unique(variant.id), variant.id.hasPrefix(item.id + "/"),
+                          sizes.insert(variant.size).inserted,
+                          item.variants.count == 1 || !variant.size.isBlank,
+                          (1...99_999_999).contains(variant.priceKopecks) else { throw InvalidCatalog() }
+                }
+            }
+        }
+        return menu
+    }
+
+    private struct InvalidCatalog: Error {}
+
+    public var displayDate: String { updatedAt.split(separator: "-").reversed().joined(separator: ".") }
+
+    // Browsing uses a service. Typing searches every service unless a category was explicitly chosen.
+    public func filtered(query: String, categoryID: String?, browsing service: MenuService? = nil) -> [MenuCategory] {
+        let terms = query.searchKey.split(separator: " ").map(String.init)
+        if terms.isEmpty && !query.isBlank { return [] }
         return categories.compactMap { category in
-            guard categoryID == nil || category.id == categoryID else { return nil }
-            let items = category.items.filter {
-                query.isEmpty || $0.name.localizedStandardContains(query)
-                    || $0.description.localizedStandardContains(query)
-                    || category.title.localizedStandardContains(query)
+            if let categoryID {
+                guard category.id == categoryID else { return nil }
+            } else if terms.isEmpty, let service, category.service != service {
+                return nil
+            }
+            let items = category.items.filter { item in
+                if terms.isEmpty { return true }
+                let text = [item.name, item.description, item.details, category.title, category.service.title]
+                    .joined(separator: " ").searchKey
+                return terms.allSatisfy { text.contains($0) }
             }
             guard !items.isEmpty else { return nil }
-            return MenuCategory(id: category.id, title: category.title, note: category.note, items: items)
+            return MenuCategory(id: category.id, service: category.service, title: category.title,
+                                note: category.note, items: items)
         }
+    }
+}
+
+private extension String {
+    var isBlank: Bool { trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    var searchKey: String {
+        lowercased().replacingOccurrences(of: "ё", with: "е")
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: " ")
     }
 }
 
 public struct MenuCategory: Decodable, Identifiable {
     public let id: String
+    public let service: MenuService
     public let title: String
     public let note: String?
     public let items: [MenuItem]
@@ -42,12 +106,28 @@ public struct MenuCategory: Decodable, Identifiable {
 public struct MenuItem: Decodable, Identifiable {
     public let id: String
     public let name: String
-    public let price: Double
-    public let portion: String
     public let description: String
+    public let details: String
+    public let variants: [MenuVariant]
+}
+
+public struct MenuVariant: Decodable, Identifiable {
+    public let id: String
+    public let size: String
+    public let priceKopecks: Int
 
     public var formattedPrice: String {
-        price.formatted(.number.precision(.fractionLength(0...2))) + " BYN"
+        let fraction = priceKopecks % 100
+        return String(priceKopecks / 100) + (fraction == 0 ? "" : String(format: ",%02d", fraction)) + " BYN"
+    }
+
+    var spokenPrice: String {
+        let number = NSDecimalNumber(value: priceKopecks).dividing(by: 100)
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "ru_BY")
+        formatter.numberStyle = .currencyPlural
+        formatter.currencyCode = "BYN"
+        return formatter.string(from: number) ?? formattedPrice
     }
 }
 
@@ -91,9 +171,13 @@ public struct PolicySection: Decodable {
 
 private enum BundledContent {
     static func load<T: Decodable>(_ name: String) throws -> T {
+        try JSONDecoder().decode(T.self, from: data(name))
+    }
+
+    static func data(_ name: String) throws -> Data {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+        return try Data(contentsOf: url)
     }
 }

@@ -1,102 +1,344 @@
 import SwiftUI
 
 public struct MenuView: View {
-    @State private var query = ""
-    @State private var selectedCategoryID: String?
-    private let menu = try? VenueMenu.load()
+    private static let bundled = try? VenueMenu.load()
 
     public init() {}
 
     public var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                if let menu {
-                    categoryPicker(menu)
-                    let categories = menu.filtered(query: query, categoryID: selectedCategoryID)
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 24) {
-                            if categories.isEmpty {
-                                Text("Ничего не найдено. Попробуйте другое название или ингредиент.")
-                                    .font(.yarBodySRegular)
-                                    .foregroundColor(.yarSubject40)
-                                    .padding(.vertical, 40)
-                            }
-                            ForEach(categories) { category in
-                                VStack(alignment: .leading, spacing: 16) {
-                                    Text(category.title.uppercased())
-                                        .font(.yarHeadline3)
-                                    if let note = category.note {
-                                        Text(note).font(.yarBodyXSRegular).foregroundColor(.yarSubject40)
-                                    }
-                                    VStack(spacing: 0) {
-                                        ForEach(category.items) { item in
-                                            menuRow(item)
-                                            if item.id != category.items.last?.id {
-                                                Divider().overlay(Color.yarSubject80).padding(.horizontal, 18)
-                                            }
-                                        }
-                                    }
-                                    .background(Color.yarSubject90)
-                                    .cornerRadius(20)
-                                }
-                            }
-                            Text("Цены в белорусских рублях. Актуальное наличие уточняйте у хостеса.")
-                                .font(.yarBodyXSRegular)
-                                .foregroundColor(.yarSubject40)
-                                .padding(.bottom, 20)
-                        }
-                        .padding(20)
-                    }
+            Group {
+                if let menu = Self.bundled {
+                    MenuBrowser(menu: menu)
                 } else {
-                    Text("Не удалось открыть меню. Уточните меню у хостеса: \(VenueDetails.phone)")
-                        .font(.yarBodySRegular).padding(24)
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            Text("Не удалось открыть меню").font(.title2)
+                            Text("Уточните блюда и цены у хостеса.")
+                            Link(destination: VenueDetails.phoneURL) {
+                                Label(VenueDetails.phone, systemImage: "phone.fill").frame(minHeight: 44)
+                            }
+                        }.padding(24)
+                    }
                 }
             }
             .background(Color.yarSubject95)
-            .navigationTitle("МЕНЮ")
-            .searchable(text: $query, prompt: "Блюдо или ингредиент")
+            .tint(.yarMint)
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
+}
 
-    private func categoryPicker(_ menu: VenueMenu) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                categoryButton("Всё меню", id: nil)
-                ForEach(menu.categories) { category in
-                    categoryButton(category.title, id: category.id)
+struct MenuBrowser: View {
+    let menu: VenueMenu
+    @State private var service: MenuService = .main
+    @State private var categoryID: String?
+    @State private var query = ""
+    @FocusState private var editing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var verticalSize
+
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var selected: MenuCategory? { menu.categories.first { $0.id == categoryID } }
+
+    var body: some View {
+        let categories = menu.filtered(query: query, categoryID: categoryID, browsing: service)
+        VStack(spacing: 0) {
+            VStack(spacing: 6) {
+                if !searching && !editing && verticalSize != .compact {
+                    servicePicker
                 }
+                searchField
+                categoryPicker
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 16).padding(.top, 8)
+            Divider()
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 20) {
+                    Text("Меню обновлено " + menu.displayDate)
+                        .font(.footnote).foregroundColor(.yarSubject20)
+                    if categories.isEmpty { emptyResults }
+                    ForEach(categories) { category in
+                        MenuGroupView(category: category)
+                    }
+                    Text("Наличие блюд и состав уточняйте у хостеса.")
+                        .font(.footnote).foregroundColor(.yarSubject20)
+                }
+                .padding(16)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .id([service.rawValue, categoryID ?? "", query])
+        }
+        .frame(maxWidth: 700)
+        .frame(maxWidth: .infinity)
+        .navigationDestination(for: String.self) { id in
+            if let group = menu.categories.first(where: { $0.items.contains { $0.id == id } }),
+               let item = group.items.first(where: { $0.id == id }) {
+                DishView(item: item, category: group)
+            }
         }
     }
 
-    private func categoryButton(_ title: String, id: String?) -> some View {
-        Button { selectedCategoryID = id } label: {
-            Text(title)
-                .font(.yarBodySRegular)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(selectedCategoryID == id ? Color.yarSecondary : Color.yarSubject90)
-                .cornerRadius(20)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selectedCategoryID == id ? .isSelected : [])
+    private func select(_ value: MenuService) {
+        service = value
+        categoryID = nil
+        query = ""
+        editing = false
     }
 
-    private func menuRow(_ item: MenuItem) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(item.name).font(.yarBodyMMedium).frame(maxWidth: .infinity, alignment: .leading)
-                Text(item.formattedPrice).font(.yarBodyMBold).fixedSize()
+    private var servicePicker: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) { serviceButtons }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) { serviceButtons }
+            }
+        }
+        .padding(3)
+        .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    @ViewBuilder private var serviceButtons: some View {
+        ForEach(MenuService.allCases, id: \.self) { value in
+            Button { select(value) } label: {
+                Text(value.title).font(.subheadline.weight(.semibold))
+                    .fixedSize().padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundColor(service == value ? .yarSubject95 : .white)
+                    .background(service == value ? Color.yarMint : .clear, in: RoundedRectangle(cornerRadius: 13))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(service == value ? .isSelected : [])
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundColor(.yarSubject20).accessibilityHidden(true)
+            TextField("Поиск", text: $query, prompt: Text(typeSize.isAccessibilitySize ? "Поиск" : "Блюдо или ингредиент").foregroundColor(.yarSubject30))
+                .textFieldStyle(.plain)
+                .font(.body).frame(minHeight: 44).focused($editing).submitLabel(.search)
+                .autocorrectionDisabled().textInputAutocapitalization(.never)
+                .accessibilityLabel(categoryID == nil ? "Поиск по всему меню" : "Поиск в выбранном разделе")
+                .accessibilityIdentifier("menu.search")
+            if !query.isEmpty && !(editing && typeSize.isAccessibilitySize) {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").frame(minWidth: 44, minHeight: 44)
+                }.accessibilityLabel("Очистить поиск")
+            }
+            if editing {
+                Button { editing = false } label: {
+                    Image(systemName: "keyboard.chevron.compact.down").frame(minWidth: 44, minHeight: 44)
+                }.accessibilityLabel("Скрыть клавиатуру")
+            }
+        }
+        .padding(.leading, 14).padding(.trailing, 6)
+        .frame(minHeight: 48)
+        .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(editing ? Color.yarMint : .yarSubject60))
+    }
+
+    private var scopeTitle: String {
+        if let selected { return selected.title }
+        if searching || editing { return "По всему меню" }
+        return verticalSize == .compact ? "Разделы · " + service.title : "Все разделы"
+    }
+
+    private var categoryPicker: some View {
+        HStack(spacing: 8) {
+            Menu {
+                if verticalSize == .compact || searching || editing {
+                    Section("Открыть меню") {
+                        ForEach(MenuService.allCases, id: \.self) { value in
+                            Button(value.title) { select(value) }
+                        }
+                    }
+                }
+                Button("Все разделы") { categoryID = nil }
+                ForEach(MenuService.allCases, id: \.self) { value in
+                    Section(value.title) {
+                        ForEach(menu.categories.filter { $0.service == value }) { group in
+                            Button {
+                                service = value
+                                categoryID = group.id
+                                editing = false
+                            } label: {
+                                if categoryID == group.id {
+                                    Label(group.title, systemImage: "checkmark")
+                                } else {
+                                    Text(group.title)
+                                }
+                            }
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "line.3.horizontal.decrease")
+                    Text(scopeTitle)
+                        .multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.down").font(.caption)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .frame(minHeight: 44)
+            .accessibilityHint("Выбрать раздел меню")
+            .accessibilityIdentifier("menu.sections")
+            if categoryID != nil {
+                Button { categoryID = nil } label: {
+                    if typeSize.isAccessibilitySize {
+                        Image(systemName: "xmark.circle").frame(minWidth: 44, minHeight: 44)
+                    } else {
+                        Text("Сбросить").frame(minWidth: 44, minHeight: 44)
+                    }
+                }
+                .accessibilityLabel("Сбросить фильтр раздела")
+                .accessibilityIdentifier("menu.resetFilter")
+            }
+        }
+        .font(.subheadline.weight(.medium)).foregroundColor(.yarMint)
+    }
+
+    private var emptyResults: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Ничего не найдено").font(.title2.bold())
+            Text("Проверьте название или попробуйте другой ингредиент.")
+            Button {
+                if categoryID != nil { categoryID = nil } else { query = "" }
+                editing = false
+            } label: {
+                Text(categoryID == nil ? "Очистить поиск" : "Искать по всему меню").frame(minHeight: 44)
+            }
+        }
+    }
+}
+
+struct MenuGroupView: View {
+    let category: MenuCategory
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(category.title.uppercased()).font(.yarSection).accessibilityAddTraits(.isHeader)
+            if let hours = category.note {
+                Text(hours).font(.subheadline).foregroundColor(.yarSubject20)
+            }
+            ForEach(category.items) { item in
+                NavigationLink(value: item.id) {
+                    DishRow(item: item)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("menu.item." + item.id)
+            }
+        }
+    }
+}
+
+struct DishRow: View {
+    let item: MenuItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(item.name).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.footnote).foregroundColor(.yarSubject30)
+                    .accessibilityHidden(true)
             }
             if !item.description.isEmpty {
-                Text(item.description).font(.yarBodyXSRegular).foregroundColor(.yarSubject40)
+                Text(item.description).font(.subheadline).foregroundColor(.yarSubject20)
             }
-            if !item.portion.isEmpty {
-                Text(item.portion).font(.yarBodyXSRegular).foregroundColor(.yarSubject50)
-            }
+            Divider()
+            VariantList(item: item)
         }
-        .padding(18)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(16)
+        .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Открыть карточку")
+    }
+}
+
+private struct VariantList: View {
+    let item: MenuItem
+
+    var body: some View {
+        ForEach(item.variants) { variant in
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    size(variant).fixedSize()
+                    Spacer(minLength: 0)
+                    price(variant).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    size(variant)
+                    price(variant)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([variant.size, variant.spokenPrice].filter { !$0.isEmpty }.joined(separator: ", "))
+        }
+    }
+
+    @ViewBuilder private func size(_ variant: MenuVariant) -> some View {
+        if !variant.size.isEmpty {
+            Text(variant.size).font(.body).foregroundColor(.yarSubject20)
+        }
+    }
+
+    private func price(_ variant: MenuVariant) -> some View {
+        Text(variant.formattedPrice).font(.headline.monospacedDigit()).foregroundColor(.yarMint)
+    }
+}
+
+struct DishView: View {
+    let item: MenuItem
+    let category: MenuCategory
+
+    var body: some View {
+        ScrollView {
+            DishContent(item: item, category: category)
+        }
+        .background(Color.yarSubject95)
+        .navigationTitle(category.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+struct DishContent: View {
+    let item: MenuItem
+    let category: MenuCategory
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text(item.name).font(.title.bold()).accessibilityAddTraits(.isHeader)
+            if let hours = category.note {
+                Label(hours, systemImage: "clock").foregroundColor(.yarSubject20)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                VariantList(item: item)
+            }
+            .padding(18).background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 16))
+            if item.variants.allSatisfy({ $0.size.isEmpty }) {
+                Text("Размер порции не указан.").foregroundColor(.yarSubject20)
+            }
+            if !item.description.isEmpty {
+                Text(item.description).font(.body)
+            }
+            if !item.details.isEmpty {
+                Text("СОСТАВ").font(.yarSection).accessibilityAddTraits(.isHeader)
+                Text(item.details).font(.body)
+            } else if item.description.isEmpty {
+                Text("Состав в меню не указан.").foregroundColor(.yarSubject20)
+            }
+            Divider()
+            Text("Если у вас есть аллергия, уточните состав у хостеса.")
+                .font(.callout).foregroundColor(.yarSubject20)
+            Link(destination: VenueDetails.phoneURL) {
+                Label("Позвонить", systemImage: "phone").font(.headline).frame(minHeight: 44)
+            }.foregroundColor(.yarMint)
+        }
+        .padding(20).frame(maxWidth: 650, alignment: .leading).frame(maxWidth: .infinity)
     }
 }

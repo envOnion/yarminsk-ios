@@ -30,9 +30,10 @@ public struct RootView: View {
             ContactsView()
                 .tabItem { Label("Контакты", systemImage: "mappin.and.ellipse") }.tag(GuestTab.contacts)
             loyaltyContent
+                .tint(.yarSecondary)
                 .tabItem { Label("Моя карта", systemImage: "qrcode") }.tag(GuestTab.loyalty)
         }
-        .tint(.yarSecondary)
+        .tint(.yarMint)
         .task {
             for await profile in container.authService.observeAuthState() {
                 loyaltyViewModel.updateAuthState(profile)

@@ -4,116 +4,88 @@ public struct GuestHomeView: View {
     public let onMenu: () -> Void
     public let onContacts: () -> Void
     public let onLoyalty: () -> Void
-    @Environment(\.openURL) private var openURL
 
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("ЯР МИНСК")
-                                .font(.oswald(.bold, size: 38))
-                                .tracking(2)
-                            Text("Встречаемся в центре города")
-                                .font(.yarBodySRegular)
-                                .foregroundColor(.yarSubject40)
-                        }
-                        Spacer(minLength: 12)
-                        YarLogoEmblem(height: 44)
-                            .padding(.top, 8)
-                    }
-                    .padding(.top, 20)
-
-                    Button(action: onMenu) {
-                        VStack(alignment: .leading, spacing: 28) {
-                            HStack {
-                                Image(systemName: "fork.knife")
-                                    .font(.system(size: 30))
-                                Spacer()
-                                Image(systemName: "arrow.up.right")
-                                    .font(.system(size: 22))
-                            }
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("ВКУС ВСТРЕЧИ")
-                                    .font(.oswald(.bold, size: 30))
-                                Text("Кухня, кофе и любимые напитки")
-                                    .font(.yarBodySRegular)
-                            }
-                            Text("ОТКРЫТЬ МЕНЮ")
-                                .font(.yarBodySBold)
-                                .tracking(1)
-                        }
-                        .foregroundColor(.white)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(LinearGradient.yarPrimaryGradient)
-                        .cornerRadius(24)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("guest.openMenu")
-
-                    VStack(spacing: 0) {
-                        Button(action: onContacts) {
-                            contactRow(icon: "mappin.and.ellipse", title: "НАШ АДРЕС", value: VenueDetails.address)
-                        }
-                        Divider().overlay(Color.yarSubject80).padding(.horizontal, 20)
-                        Button { openURL(VenueDetails.phoneURL) } label: {
-                            contactRow(icon: "phone", title: "ХОСТЕС · ПОЗВОНИТЬ", value: VenueDetails.phone)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .background(Color.yarSubject90)
-                    .cornerRadius(20)
-
-                    Button(action: onLoyalty) {
-                        HStack(spacing: 16) {
-                            Image(systemName: "qrcode")
-                                .font(.system(size: 28))
-                                .foregroundColor(.yarSecondary)
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("МОЯ КАРТА")
-                                    .font(.yarBodyMBold)
-                                Text("Карта лояльности всегда с собой")
-                                    .font(.yarBodyXSRegular)
-                                    .foregroundColor(.yarSubject40)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(.yarSubject40)
-                        }
-                        .padding(20)
-                        .background(Color.yarSubject90)
-                        .cornerRadius(20)
-                    }
-                    .buttonStyle(.plain)
-
-                    PolicyLinksView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                GuestHomeContent(onMenu: onMenu, onContacts: onContacts, onLoyalty: onLoyalty)
             }
             .background(Color.yarSubject95)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
+}
 
-    private func contactRow(icon: String, title: String, value: String) -> some View {
-        HStack(spacing: 16) {
-            Image(systemName: icon)
-                .font(.system(size: 23))
-                .foregroundColor(.yarSecondary)
-                .frame(width: 30)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.yarBodyXSRegular).foregroundColor(.yarSubject40)
-                Text(value).font(.yarBodyMMedium).foregroundColor(.white)
+struct GuestHomeContent: View {
+    let onMenu: () -> Void
+    let onContacts: () -> Void
+    let onLoyalty: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 16) {
+                Text("ЯР МИНСК").font(.yarGuestTitle).tracking(1).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                YarLogoEmblem(height: 32).accessibilityHidden(true)
             }
-            Spacer(minLength: 0)
-            Image(systemName: "arrow.up.right").foregroundColor(.yarSubject40)
+
+            Button(action: onMenu) {
+                HStack(spacing: 12) {
+                    Label("Открыть меню", systemImage: "fork.knife")
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.right").accessibilityHidden(true)
+                }
+                .font(.title3.weight(.semibold))
+                .foregroundColor(.white)
+                .padding(18)
+                .background(Color.yarSecondary, in: RoundedRectangle(cornerRadius: 16))
+            }
+            .accessibilityIdentifier("guest.openMenu")
+
+            VStack(spacing: 0) {
+                Link(destination: VenueDetails.routeURL) {
+                    row("Маршрут", VenueDetails.address, "location", "arrow.up.right")
+                }
+                Divider().padding(.horizontal, 16)
+                Link(destination: VenueDetails.phoneURL) {
+                    row("Позвонить", VenueDetails.phone, "phone", "arrow.up.right")
+                }
+                Divider().padding(.horizontal, 16)
+                Button(action: onContacts) {
+                    Text("Карта и контакты").font(.callout.weight(.medium))
+                        .foregroundColor(.yarMint).frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+            }
+            .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 18))
+
+            Button(action: onLoyalty) {
+                row("Моя карта", "Программа лояльности", "qrcode", "chevron.right")
+                    .background(Color.yarSubject90, in: RoundedRectangle(cornerRadius: 18))
+            }
+            .accessibilityIdentifier("guest.openCard")
+
+            PolicyLinksView().frame(maxWidth: .infinity)
         }
+        .buttonStyle(.plain)
         .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: 650)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func row(_ title: String, _ value: String, _ icon: String, _ arrow: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon).font(.title2).foregroundColor(.yarMint)
+                .frame(width: 28).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title).font(.headline).foregroundColor(.white)
+                Text(value).font(.body).foregroundColor(.yarSubject20)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: arrow).foregroundColor(.yarSubject30).accessibilityHidden(true)
+        }
+        .padding(16).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

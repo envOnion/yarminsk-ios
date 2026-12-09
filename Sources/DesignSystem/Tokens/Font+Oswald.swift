@@ -36,3 +36,8 @@ public extension Font {
     static let yarBodyXSMedium = Font.oswald(.semiBold, size: 12)
     static let yarBodyXSRegular = Font.oswald(.regular, size: 12)
 }
+
+public extension Font {
+    static let yarGuestTitle = Font.custom(OswaldWeight.semiBold.rawValue, size: 32, relativeTo: .largeTitle)
+    static let yarSection = Font.custom(OswaldWeight.medium.rawValue, size: 23, relativeTo: .title2)
+}
