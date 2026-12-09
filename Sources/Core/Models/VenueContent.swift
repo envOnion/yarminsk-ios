@@ -78,13 +78,37 @@ public struct VenueMenu: Decodable {
                 if terms.isEmpty { return true }
                 let text = [item.name, item.description, item.details, category.title, category.service.title]
                     .joined(separator: " ").searchKey
-                return terms.allSatisfy { text.contains($0) }
+                return terms.allSatisfy { term in
+                    if text.contains(term) { return true }
+                    guard let forms = Self.ingredientForms[term] else { return false }
+                    return text.split(separator: " ").contains { forms.contains(String($0)) }
+                }
             }
             guard !items.isEmpty else { return nil }
             return MenuCategory(id: category.id, service: category.service, title: category.title,
                                 note: category.note, items: items)
         }
     }
+
+    // Expand only known nouns. Removing endings from every word would also change dish names.
+    private static let ingredientForms: [String: Set<String>] = {
+        let groups = [
+            "креветка креветки креветку креветкой креветок креветками",
+            "гриб грибы гриба грибов грибом грибами",
+            "яйцо яйца яиц яйцом яйцами",
+            "щека щеки щеку щек щекой щеками щечка щечки щечек щечками",
+            "огурец огурцы огурца огурцов огурцом огурцами",
+            "курица курицы курицу курицей",
+            "томат томаты томата томатов томатом томатами помидор помидоры помидора помидоров помидором помидорами",
+            "орех орехи ореха орехов орехом орехами"
+        ]
+        var index: [String: Set<String>] = [:]
+        for group in groups {
+            let forms = Set(group.split(separator: " ").map(String.init))
+            for form in forms { index[form] = forms }
+        }
+        return index
+    }()
 }
 
 private extension String {

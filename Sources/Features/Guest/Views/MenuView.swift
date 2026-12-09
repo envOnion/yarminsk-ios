@@ -63,12 +63,18 @@ struct MenuBrowser: View {
             Divider().overlay(Color.guestLine)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
-                    Text("Меню обновлено " + menu.displayDate)
-                        .font(.footnote).foregroundColor(.guestMuted)
+                    if searching && !categories.isEmpty {
+                        let count = categories.reduce(0) { $0 + $1.items.count }
+                        Text("Найдено позиций — \(count)")
+                            .font(.subheadline.weight(.medium)).foregroundColor(.guestText)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    if !searching { updateDate }
                     if categories.isEmpty { emptyResults }
                     ForEach(categories) { category in
                         MenuGroupView(category: category, selection: selection)
                     }
+                    if searching { updateDate }
                     Text("Наличие блюд и состав уточняйте у хостеса.")
                         .font(.footnote).foregroundColor(.guestMuted)
                 }
@@ -90,6 +96,11 @@ struct MenuBrowser: View {
                     .safeAreaInset(edge: .bottom, spacing: 0) { SelectionBar(selection: selection) }
             }
         }
+    }
+
+    private var updateDate: some View {
+        Text("Меню обновлено " + menu.displayDate)
+            .font(.footnote).foregroundColor(.guestMuted)
     }
 
     private func select(_ value: MenuService) {

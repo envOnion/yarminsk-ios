@@ -52,6 +52,21 @@ final class VenueContentTests: XCTestCase {
         XCTAssertTrue(menu.filtered(query: "несуществующееблюдо", categoryID: nil).isEmpty)
     }
 
+    func testIngredientFormsPreserveFiltersAndMatchAllWords() throws {
+        let menu = try VenueMenu.load()
+        func names(_ query: String, _ category: String? = nil) -> [String] {
+            menu.filtered(query: query, categoryID: category, browsing: .lunch).flatMap(\.items).map(\.name)
+        }
+        XCTAssertTrue(names("КРЕВЕТКА").contains("Креветки гриль"))
+        XCTAssertEqual(names("креветками"), names("креветка"))
+        XCTAssertEqual(names("скрамбл креветка", "breakfast"), ["Скрамбл с тигровыми креветками и зелёным салатом"])
+        XCTAssertTrue(names("креветка", "tea").isEmpty)
+        XCTAssertTrue(names("креветка шафран").isEmpty)
+        XCTAssertTrue(names("креветочный").isEmpty)
+        XCTAssertFalse(names("грибы щечки").isEmpty)
+        XCTAssertTrue(names("помидор креветки").contains("Креветки гриль"))
+    }
+
     func testRejectsEmptyDamagedAndDuplicateCatalogs() throws {
         for raw in ["", "{", "{}", #"{"updatedAt":"2026-12-09","currency":"BYN","categories":[]}"#] {
             XCTAssertThrowsError(try VenueMenu.decode(Data(raw.utf8)))

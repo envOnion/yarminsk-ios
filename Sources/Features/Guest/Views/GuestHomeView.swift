@@ -23,11 +23,11 @@ struct GuestHomeContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 16) {
-                Text("ЯР МИНСК").foregroundColor(.guestText).font(.yarGuestTitle).tracking(1).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                YarLogoEmblem(height: 32).accessibilityHidden(true)
-            }
+            YarLogoEmblem(height: 40)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Яр Минск")
+                .accessibilityAddTraits(.isHeader)
 
             Button(action: onMenu) {
                 HStack(spacing: 12) {
@@ -44,7 +44,8 @@ struct GuestHomeContent: View {
 
             VStack(spacing: 0) {
                 Link(destination: VenueDetails.routeURL) {
-                    row("Маршрут", VenueDetails.address, "location", "arrow.up.right")
+                    row("Маршрут", VenueDetails.address.replacingOccurrences(of: ", ", with: ",\u{00a0}"),
+                        "location", "arrow.up.right")
                 }
                 Divider().overlay(Color.guestLine).padding(.horizontal, 16)
                 Link(destination: VenueDetails.phoneURL) {
@@ -52,7 +53,7 @@ struct GuestHomeContent: View {
                 }
                 Divider().overlay(Color.guestLine).padding(.horizontal, 16)
                 Button(action: onContacts) {
-                    Text("Карта и контакты").font(.callout.weight(.medium))
+                    Text("Как нас найти").font(.callout.weight(.medium))
                         .foregroundColor(.guestAccent).frame(maxWidth: .infinity, minHeight: 48)
                         .contentShape(Rectangle())
                 }
