@@ -1,8 +1,24 @@
 import XCTest
 import UIKit
+import SwiftUI
+import Vision
 @testable import YarMinsk
 
 final class QRCodeRendererTests: XCTestCase {
+    func testExplicitRetryRecoversOnceAndKeepsSuccessfulBitmap() {
+        var calls = 0
+        let image = UIImage()
+        let renderer = QRCodeRenderer { _ in
+            calls += 1
+            return calls == 1 ? nil : image
+        }
+        XCTAssertNil(renderer.image(for: "DEMO"))
+        XCTAssertNil(renderer.image(for: "DEMO"))
+        XCTAssertTrue(renderer.image(for: "DEMO", retryFailure: true) === image)
+        XCTAssertTrue(renderer.image(for: "DEMO", retryFailure: true) === image)
+        XCTAssertEqual(calls, 2)
+    }
+
     func testRepeatedPayloadReusesBitmapAcrossViewInstances() {
         var generations = 0
         let bitmap = UIImage()
@@ -61,5 +77,25 @@ final class QRCodeRendererTests: XCTestCase {
         XCTAssertGreaterThan(pixels.width, 0)
         XCTAssertEqual(pixels.width, pixels.height)
         XCTAssertTrue(renderer.image(for: "ЯР-ГОСТЬ-42") === initial)
+    }
+}
+
+extension QRCodeRendererTests {
+    @MainActor
+    func testDisplayedCodeDecodesInBothContrastModes() async throws {
+        let payload = "DEMO42"
+        let image = try XCTUnwrap(QRCodeRenderer().image(for: payload))
+        for color in [Color.passSage, Color.passSageHighContrast] {
+            let view = CardCodeBitmap(image: image, size: 190, padding: 14, cornerRadius: 18, boxColor: color)
+                .padding(24)
+                .background(Color.guestBackground)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 3
+            let bitmap = try XCTUnwrap(renderer.cgImage)
+            let request = VNDetectBarcodesRequest()
+            request.symbologies = [.qr]
+            try VNImageRequestHandler(cgImage: bitmap, options: [:]).perform([request])
+            XCTAssertEqual(request.results?.compactMap(\.payloadStringValue), [payload])
+        }
     }
 }

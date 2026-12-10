@@ -98,13 +98,15 @@ public struct OutlineButton: View {
                         .foregroundColor(borderColor)
                 }
 
-                Text(title.uppercased())
-                    .font(.yarBodySBold)
+                Text(title)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundColor(borderColor)
-                    .tracking(1.0)
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(height: 54)
+            .padding(.vertical, 12)
+            .frame(minHeight: 54)
             .padding(.horizontal, isFullWidth ? 16 : 28)
             .background(Color.clear)
             .overlay(

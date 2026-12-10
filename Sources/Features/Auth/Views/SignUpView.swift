@@ -1,5 +1,57 @@
 import SwiftUI
 
+struct SocialEntryButtons: View {
+    @ObservedObject var viewModel: AuthViewModel
+    let onSuccess: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            OutlineButton("Войти через Apple", icon: appleIcon, borderColor: .white) {
+                Task { if await viewModel.signInWithApple() { onSuccess() } }
+            }
+            OutlineButton("Войти через Google", icon: googleIcon, borderColor: .white) {
+                Task { if await viewModel.signInWithGoogle() { onSuccess() } }
+            }
+        }
+        .disabled(viewModel.isLoading)
+    }
+
+    // MARK: - Social Icons
+
+    private var appleIcon: Image {
+        Image(systemName: "apple.logo")
+    }
+
+    private var googleIcon: Image {
+        if let uiImage = UIImage(named: "googleLogo") {
+            return Image(uiImage: uiImage)
+        }
+        return Image(uiImage: renderGoogleGlyph())
+    }
+
+    private func renderGoogleGlyph() -> UIImage {
+        let size = CGSize(width: 24, height: 24)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { _ in
+            let text = "G"
+            let font = UIFont.systemFont(ofSize: 18, weight: .bold)
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: UIColor.white
+            ]
+            let textSize = text.size(withAttributes: attributes)
+            let rect = CGRect(
+                x: (size.width - textSize.width) / 2,
+                y: (size.height - textSize.height) / 2,
+                width: textSize.width,
+                height: textSize.height
+            )
+            text.draw(in: rect, withAttributes: attributes)
+        }.withRenderingMode(.alwaysTemplate)
+    }
+
+}
+
 /// Sign-up screen with email registration and social authentication (Apple & Google).
 public struct SignUpView: View {
     @ObservedObject public var viewModel: AuthViewModel
@@ -76,7 +128,7 @@ public struct SignUpView: View {
                         .padding(.top, 16)
 
                         // Primary Register Button
-                        PrimaryButton("ЗАРЕГИСТРИРОВАТЬСЯ", isLoading: viewModel.isLoading) {
+                        PrimaryButton("Зарегистрироваться", isLoading: viewModel.isLoading) {
                             Task {
                                 if await viewModel.signUpWithEmail() { handleAuthResult() }
                             }
@@ -86,52 +138,29 @@ public struct SignUpView: View {
 
                         PolicyLinksView()
 
-                        // Divider with "ИЛИ"
                         orDivider
-
-                        // Social Login Buttons
-                        VStack(spacing: 14) {
-                            OutlineButton(
-                                "Войдите с помощью Google",
-                                icon: googleIcon,
-                                borderColor: .white
-                            ) {
-                                Task {
-                                    if await viewModel.signInWithGoogle() { handleAuthResult() }
-                                }
-                            }
-                            .disabled(viewModel.isLoading)
-
-                            OutlineButton(
-                                "Войдите с помощью Apple",
-                                icon: appleIcon,
-                                borderColor: .white
-                            ) {
-                                Task {
-                                    if await viewModel.signInWithApple() { handleAuthResult() }
-                                }
-                            }
-                            .disabled(viewModel.isLoading)
-                        }
+                        SocialEntryButtons(viewModel: viewModel, onSuccess: handleAuthResult)
 
                         // Link back to Sign In
-                        HStack(spacing: 6) {
-                            Text("УЖЕ ЕСТЬ АККАУНТ?")
+                        VStack(spacing: 0) {
+                            Text("Уже есть аккаунт?")
                                 .font(.yarBodyXSRegular)
                                 .foregroundColor(.yarSubject40)
 
                             Button(action: {
+                                viewModel.resetForm()
                                 router.navigate(to: .signIn)
                             }) {
-                                Text("ВОЙТИ")
-                                    .font(.yarBodyXSBold)
+                                Text("Войти")
+                                    .font(.callout.weight(.semibold))
+                                    .frame(minHeight: 44)
                                     .foregroundColor(.yarSecondary)
                             }
                             .buttonStyle(.plain)
                         }
                         .padding(.top, 12)
                     }
-                    .padding(.horizontal, 24)
+                    .guestColumn()
                     .padding(.top, 16)
                     .padding(.bottom, 32)
                 }
@@ -144,38 +173,18 @@ public struct SignUpView: View {
     // MARK: - Header
 
     private var headerView: some View {
-        HStack {
-            Button(action: {
-                handleBack()
-            }) {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .bold))
-                    Text("НАЗАД")
-                        .font(.yarBodySMedium)
-                }
-                .foregroundColor(.yarSubject00)
-                .padding(.vertical, 12)
-                .padding(.trailing, 16)
+        HStack(spacing: 12) {
+            Button(action: handleBack) {
+                Image(systemName: "chevron.left").font(.headline)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-
+            .accessibilityLabel("Назад")
+            Text("Регистрация").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Spacer()
-
-            Text("РЕГИСТРАЦИЯ")
-                .font(.yarHeadline4)
-                .foregroundColor(.yarSubject00)
-                .tracking(2.0)
-
-            Spacer()
-
-            // Balance placeholder for center alignment
-            Color.clear
-                .frame(width: 70, height: 20)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
+        .foregroundColor(.guestText)
+        .guestColumn().padding(.vertical, 8)
     }
 
     // MARK: - Divider
@@ -209,7 +218,6 @@ public struct SignUpView: View {
             Text(message)
                 .font(.yarBodySRegular)
                 .foregroundColor(.yarSubject00)
-                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
@@ -220,8 +228,9 @@ public struct SignUpView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.yarSubject40)
-                    .padding(4)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
+            .accessibilityLabel("Закрыть сообщение")
             .buttonStyle(.plain)
         }
         .padding(14)
@@ -234,43 +243,10 @@ public struct SignUpView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.errorMessage)
     }
 
-    // MARK: - Social Icons
-
-    private var appleIcon: Image {
-        Image(systemName: "apple.logo")
-    }
-
-    private var googleIcon: Image {
-        if let uiImage = UIImage(named: "googleLogo") {
-            return Image(uiImage: uiImage)
-        }
-        return Image(uiImage: renderGoogleGlyph())
-    }
-
-    private func renderGoogleGlyph() -> UIImage {
-        let size = CGSize(width: 24, height: 24)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { _ in
-            let text = "G"
-            let font = UIFont.systemFont(ofSize: 18, weight: .bold)
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: UIColor.white
-            ]
-            let textSize = text.size(withAttributes: attributes)
-            let rect = CGRect(
-                x: (size.width - textSize.width) / 2,
-                y: (size.height - textSize.height) / 2,
-                width: textSize.width,
-                height: textSize.height
-            )
-            text.draw(in: rect, withAttributes: attributes)
-        }.withRenderingMode(.alwaysTemplate)
-    }
-
     // MARK: - Handlers
 
     private func handleBack() {
+        viewModel.resetForm()
         if let onBack {
             onBack()
         } else {

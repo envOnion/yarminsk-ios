@@ -57,13 +57,26 @@ targets:
       GENERATE_INFOPLIST_FILE: YES
       SWIFT_VERSION: "5.0"
 
+  YarMinskUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [UITests]
+    dependencies:
+      - target: YarMinsk
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: by.yarminsk.YarMinskUITests
+      SWIFT_VERSION: "5.0"
+      TEST_TARGET_NAME: YarMinsk
+
 schemes:
   YarMinsk:
     build:
       targets:
         YarMinsk: all
     test:
-      targets: [YarMinskTests]
+      targets: [YarMinskTests, YarMinskUITests]
   YarMinskLiveAuth:
     build:
       targets:

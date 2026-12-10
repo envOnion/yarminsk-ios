@@ -1,0 +1,1927 @@
+{
+  "source": "https://yarkalyan.by/ru_menu_qr",
+  "address": "Минск, Володарского, 18",
+  "currency": "BYN",
+  "updatedAt": "2026-12-09",
+  "pageSHA256": "6077f01770e91040c24f5e992e9c2456bfa660ee932c29f79c9f1c88e83201e7",
+  "schedules": {
+    "breakfast": {
+      "weekday": [
+        "09:00",
+        "12:00"
+      ],
+      "weekend": [
+        "09:00",
+        "16:00"
+      ]
+    },
+    "lunch": {
+      "weekday": [
+        "12:00",
+        "16:00"
+      ],
+      "weekend": null
+    },
+    "kitchen": {
+      "weekday": [
+        "16:00",
+        "23:00"
+      ],
+      "weekend": [
+        "15:00",
+        "01:00"
+      ]
+    }
+  },
+  "allDay": "Круглосуточно",
+  "excludedGroups": {
+    "hookah/hookah-0": 6,
+    "bar/bar-0": 6,
+    "bar/bar-1": 2,
+    "bar/bar-2": 3,
+    "bar/bar-3": 2,
+    "bar/bar-4": 2,
+    "bar/bar-5": 2,
+    "bar/bar-6": 5,
+    "bar/bar-7": 3,
+    "bar/bar-8": 3,
+    "bar/bar-9": 1,
+    "bar/bar-10": 3,
+    "bar/bar-11": 4,
+    "bar/bar-12": 2,
+    "bar/bar-13": 18,
+    "bar/bar-14": 8
+  },
+  "groups": [
+    {
+      "section": "cold",
+      "id": "cold-0",
+      "name": "Напитки",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832560165-1",
+          "name": "Coca-Cola Classic / Zero",
+          "description": "",
+          "amount": "0,33 л",
+          "variants": [
+            [
+              "0,33 л",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832560165-1"
+        },
+        {
+          "id": "item-832560165-2",
+          "name": "Sprite",
+          "description": "",
+          "amount": "0,33 л",
+          "variants": [
+            [
+              "0,33 л",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832560165-2"
+        },
+        {
+          "id": "item-832560165-3",
+          "name": "Schweppes Tonic",
+          "description": "",
+          "amount": "0,33 л",
+          "variants": [
+            [
+              "0,33 л",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832560165-3"
+        },
+        {
+          "id": "item-832560165-4",
+          "name": "Red Bull",
+          "description": "",
+          "amount": "0,33 л",
+          "variants": [
+            [
+              "0,33 л",
+              "11"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832560165-4"
+        },
+        {
+          "id": "item-832560165-5",
+          "name": "Edis",
+          "description": "",
+          "amount": "0,5 л",
+          "variants": [
+            [
+              "0,5 л",
+              "15"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832560165-5"
+        },
+        {
+          "id": "item-832560165-6",
+          "name": "Edis",
+          "description": "",
+          "amount": "0,95 л",
+          "variants": [
+            [
+              "0,95 л",
+              "19"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832560165-6"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "cold",
+      "id": "cold-1",
+      "name": "Соки",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832605789-1",
+          "name": "Rich в ассортименте",
+          "description": "",
+          "amount": "0,2 л",
+          "variants": [
+            [
+              "0,2 л",
+              "4"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832605789-1"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "cold",
+      "id": "cold-2",
+      "name": "Лимонады",
+      "prices": "14 р. / 0,4 л · 25 р. / 1 л",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832148841-1",
+          "name": "Безалкогольный мохито",
+          "description": "Листья мяты, лайм, спрайт",
+          "amount": "",
+          "variants": [
+            [
+              "0,4 л",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832148841-1"
+        },
+        {
+          "id": "item-832148841-2",
+          "name": "Брусника — имбирь",
+          "description": "Брусника, имбирь, лимон",
+          "amount": "",
+          "variants": [
+            [
+              "0,4 л",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832148841-2"
+        },
+        {
+          "id": "item-832148841-3",
+          "name": "Ананас — клубника",
+          "description": "Ананас, клубника, ревень",
+          "amount": "",
+          "variants": [
+            [
+              "0,4 л",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832148841-3"
+        },
+        {
+          "id": "item-832148841-4",
+          "name": "Тропический лимонад",
+          "description": "Маракуйя, лимон, базилик",
+          "amount": "",
+          "variants": [
+            [
+              "0,4 л",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832148841-4"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "tea",
+      "id": "tea-0",
+      "name": "Чайная церемония",
+      "prices": "30 р.",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832448837-1",
+          "name": "Юэ Гуан Бай",
+          "description": "Белый лунный свет, юннаньский белый чай с фруктовыми и цветочными нотами",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-1"
+        },
+        {
+          "id": "item-832448837-2",
+          "name": "Те Гуань Инь",
+          "description": "Южнофуцзяньский улун с бодрящим ароматом свежей зелени, с лёгкой кислинкой во вкусе.",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-2"
+        },
+        {
+          "id": "item-832448837-3",
+          "name": "Те Гуань Инь Анси",
+          "description": "Осенний сбор, выращиваемый в уезде Аньси, обладает более выраженным и бархатистым вкусом по сравнению с классическим",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-3"
+        },
+        {
+          "id": "item-832448837-4",
+          "name": "Да Хун Пао Шу Сян",
+          "description": "Большой красный халат, традиционный уишаньский улун, обладающий зрелым ароматом с пряно-цветочными оттенками во вкусе",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-4"
+        },
+        {
+          "id": "item-832448837-5",
+          "name": "Жоу Гуй Тан Бей",
+          "description": "Тёмный улун сорта «Корица» обладает благородным вкусом и насыщенным ароматом специй и сухофруктов.",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-5"
+        },
+        {
+          "id": "item-832448837-6",
+          "name": "Фен Хуан Дянь Цун",
+          "description": "Одинокий куст с гор Феникса, знаменитый сорт провинции Гуандун обладает тонким цветочно-мёдовым ароматом, вкус крепкий, плотный, с лёгкой терпкостью",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-6"
+        },
+        {
+          "id": "item-832448837-7",
+          "name": "Дянь Хун Сун Чжень",
+          "description": "Сосновые иглы с красным ворсом, юннаньский красный чай, с нежным ароматом персиков и серого хлеба, вкус сладковатый, без горечи.",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-7"
+        },
+        {
+          "id": "item-832448837-8",
+          "name": "Гун Тин Шу Пуэр",
+          "description": "Императорский пуэр, традиционный юннаньский пуэр, обладающий благородным древесным ароматом с ореховыми нотками, вкус насыщенный и терпкий",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-8"
+        },
+        {
+          "id": "item-832448837-9",
+          "name": "Шу Юань",
+          "description": "Юннаньский шен с диких деревьев: аромат звонкий, с нотками специй и кураги; вкус насыщенный древесный, с оттенками сухофруктов.",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-9"
+        },
+        {
+          "id": "item-832448837-10",
+          "name": "Габба Алишань",
+          "description": "Тайваньский улун семейства габа, обладает сладковатым ароматом с ягодно-пряными нотками, во вкусе ощущаются нотки орехов и бобовых",
+          "amount": "",
+          "variants": [
+            [
+              "",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832448837-10"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "tea",
+      "id": "tea-1",
+      "name": "Горячие напитки",
+      "prices": "Все позиции · 27 р.",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832397398-1",
+          "name": "Облепиховый шарм",
+          "description": "Мёд, пюре облепихи, апельсин, бадьян, корица, гвоздика",
+          "amount": "1 л",
+          "variants": [
+            [
+              "1 л",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832397398-1"
+        },
+        {
+          "id": "item-832397398-2",
+          "name": "Малина — мята",
+          "description": "Чёрный чай с бергамотом, малина, мята, лимон",
+          "amount": "1 л",
+          "variants": [
+            [
+              "1 л",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832397398-2"
+        },
+        {
+          "id": "item-832397398-3",
+          "name": "Суету навести охота",
+          "description": "Вишня, вишнёвый сок, вишнёвый сироп, императорский пуэр",
+          "amount": "1 л",
+          "variants": [
+            [
+              "1 л",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832397398-3"
+        },
+        {
+          "id": "item-832397398-4",
+          "name": "Алкогольный глинтвейн",
+          "description": "Красное вино, лимонный сок, мёд, апельсин, корица",
+          "amount": "280 мл",
+          "variants": [
+            [
+              "280 мл",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832397398-4"
+        },
+        {
+          "id": "item-832397398-5",
+          "name": "Как обычно — всё клубнично",
+          "description": "Клубника, лимон, пюре клубники",
+          "amount": "1 л",
+          "variants": [
+            [
+              "1 л",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832397398-5"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "tea",
+      "id": "tea-2",
+      "name": "Чай",
+      "prices": "14 р. / 500 мл · 25 р. / 1 л",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832462334-1",
+          "name": "Золото Индии",
+          "description": "Классический чёрный чай",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-1"
+        },
+        {
+          "id": "item-832462334-2",
+          "name": "Легенда Англии",
+          "description": "Чёрный чай с ароматом бергамота",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-2"
+        },
+        {
+          "id": "item-832462334-3",
+          "name": "Всем, чабрец!",
+          "description": "Чёрный чай с чабрецом и иван-чаем",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-3"
+        },
+        {
+          "id": "item-832462334-4",
+          "name": "Мария Антуанетта",
+          "description": "Чёрный чай с лепестками роз, ягодами клубники, ежевики и чёрной смородины",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-4"
+        },
+        {
+          "id": "item-832462334-5",
+          "name": "Полярная звезда",
+          "description": "Чёрный чай с добавлением ежевики, брусники, календулы и василька",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-5"
+        },
+        {
+          "id": "item-832462334-6",
+          "name": "Лесная симфония",
+          "description": "Зелёный чай с добавлением ежевики, брусники, календулы и василька",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-6"
+        },
+        {
+          "id": "item-832462334-7",
+          "name": "Млечный путь",
+          "description": "Классический молочный улун",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-7"
+        },
+        {
+          "id": "item-832462334-8",
+          "name": "Эликсир жизни",
+          "description": "Жасминовый зелёный чай с добавлением вишни",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-8"
+        },
+        {
+          "id": "item-832462334-9",
+          "name": "Виноградная лоза",
+          "description": "Улун с ароматом винограда",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-9"
+        },
+        {
+          "id": "item-832462334-10",
+          "name": "Энергия природы",
+          "description": "Листья земляники, ягоды чёрной смородины, цветы ромашки, перечная мята, чабрец и василёк",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-10"
+        },
+        {
+          "id": "item-832462334-11",
+          "name": "Красный дракон",
+          "description": "Гибискус с добавлением ежевики, клубники, смородины",
+          "amount": "",
+          "variants": [
+            [
+              "500 мл",
+              "14"
+            ],
+            [
+              "1 л",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832462334-11"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "tea",
+      "id": "tea-3",
+      "name": "Кофе",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832140870-1",
+          "name": "Эспрессо",
+          "description": "",
+          "amount": "30 мл",
+          "variants": [
+            [
+              "30 мл",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-1"
+        },
+        {
+          "id": "item-832140870-2",
+          "name": "Американо",
+          "description": "",
+          "amount": "250 мл",
+          "variants": [
+            [
+              "250 мл",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-2"
+        },
+        {
+          "id": "item-832140870-3",
+          "name": "Капучино",
+          "description": "",
+          "amount": "250 мл",
+          "variants": [
+            [
+              "250 мл",
+              "9"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-3"
+        },
+        {
+          "id": "item-832140870-4",
+          "name": "Латте",
+          "description": "",
+          "amount": "300 мл",
+          "variants": [
+            [
+              "300 мл",
+              "10"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-4"
+        },
+        {
+          "id": "item-coffee-raf",
+          "name": "Раф",
+          "description": "",
+          "amount": "300 мл",
+          "variants": [
+            [
+              "300 мл",
+              "14"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-coffee-raf"
+        },
+        {
+          "id": "item-832140870-5",
+          "name": "Айс-латте",
+          "description": "",
+          "amount": "400 мл",
+          "variants": [
+            [
+              "400 мл",
+              "10"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-5"
+        },
+        {
+          "id": "item-832140870-6",
+          "name": "Бамбл",
+          "description": "",
+          "amount": "300 мл",
+          "variants": [
+            [
+              "300 мл",
+              "11"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-6"
+        },
+        {
+          "id": "item-832140870-7",
+          "name": "Эспрессо-тоник",
+          "description": "",
+          "amount": "400 мл",
+          "variants": [
+            [
+              "400 мл",
+              "11"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-7"
+        },
+        {
+          "id": "item-832140870-8",
+          "name": "Флэт уайт",
+          "description": "",
+          "amount": "200 мл",
+          "variants": [
+            [
+              "200 мл",
+              "11"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-8"
+        },
+        {
+          "id": "item-832140870-9",
+          "name": "Двойной эспрессо",
+          "description": "",
+          "amount": "60 мл",
+          "variants": [
+            [
+              "60 мл",
+              "10"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-832140870-9"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "bar",
+      "id": "kitchen-4",
+      "name": "Орехи",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-834344182-1",
+          "name": "Арахис в хрустящей корочке с паприкой",
+          "description": "",
+          "amount": "60 г",
+          "variants": [
+            [
+              "60 г",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-834344182-1"
+        },
+        {
+          "id": "item-834344182-2",
+          "name": "Арахис в хрустящей корочке со вкусом плавленого сыра",
+          "description": "",
+          "amount": "60 г",
+          "variants": [
+            [
+              "60 г",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-834344182-2"
+        },
+        {
+          "id": "item-834344182-3",
+          "name": "Арахис в хрустящей корочке со вкусом васаби",
+          "description": "",
+          "amount": "60 г",
+          "variants": [
+            [
+              "60 г",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-834344182-3"
+        },
+        {
+          "id": "item-834344182-4",
+          "name": "Арахис в хрустящей корочке со вкусом барбекю",
+          "description": "",
+          "amount": "60 г",
+          "variants": [
+            [
+              "60 г",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-834344182-4"
+        },
+        {
+          "id": "item-834344182-6",
+          "name": "Арахис обжаренный солёный",
+          "description": "",
+          "amount": "80 г",
+          "variants": [
+            [
+              "80 г",
+              "7"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-834344182-6"
+        },
+        {
+          "id": "item-834344182-7",
+          "name": "Фисташки",
+          "description": "",
+          "amount": "100 г",
+          "variants": [
+            [
+              "100 г",
+              "15"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-834344182-7"
+        }
+      ],
+      "allDay": true
+    },
+    {
+      "section": "kitchen",
+      "id": "kitchen-0",
+      "name": "Салаты",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-831880600-1",
+          "name": "Цезарь с курицей",
+          "description": "Салат, томат черри, яйцо, куриная грудка, пармезан, гренки, бекон, соус",
+          "amount": "390 г",
+          "variants": [
+            [
+              "390 г",
+              "29"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831880600-1"
+        },
+        {
+          "id": "item-831880600-2",
+          "name": "Цезарь с креветками",
+          "description": "Салат, томат черри, яйцо, креветки, пармезан, гренки, бекон, соус",
+          "amount": "370 г",
+          "variants": [
+            [
+              "370 г",
+              "34"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831880600-2"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "kitchen",
+      "id": "kitchen-1",
+      "name": "Бургеры",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-831527744-1",
+          "name": "Двойной BBQ",
+          "description": "Две котлеты, сыр чеддер, бекон, лук, томат, соусы",
+          "amount": "Вес компонентов · 410 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 410 / 70 / 30 г",
+              "31"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-1"
+        },
+        {
+          "id": "item-831527744-2",
+          "name": "Dirty Burger",
+          "description": "Котлета, свинина, бекон, сыр, лук, огурец, соусы",
+          "amount": "Вес компонентов · 250 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 250 / 70 / 30 г",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-2"
+        },
+        {
+          "id": "item-831527744-3",
+          "name": "Классический / чили",
+          "description": "Котлета, томат, лук, сыр чеддер, салат айсберг, огурец/халапеньо, соусы",
+          "amount": "Вес компонентов · 410 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 410 / 70 / 30 г",
+              "28"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-3"
+        },
+        {
+          "id": "item-831527744-4",
+          "name": "Pizza Burger",
+          "description": "Котлета, томат, лук, бекон, салями, огурец, сыр чеддер, луковые кольца, соусы",
+          "amount": "Вес компонентов · 340 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 340 / 70 / 30 г",
+              "30"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-4"
+        },
+        {
+          "id": "item-831527744-5",
+          "name": "С карамелизированным луком",
+          "description": "Котлета, лук, яйцо, сыр чеддер, огурец, соусы",
+          "amount": "Вес компонентов · 320 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 320 / 70 / 30 г",
+              "29"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-5"
+        },
+        {
+          "id": "item-831527744-6",
+          "name": "С шампиньонами и сыром дорблю",
+          "description": "Котлета, лук, шампиньоны, дорблю, огурец, соусы",
+          "amount": "Вес компонентов · 350 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 350 / 70 / 30 г",
+              "31"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-6"
+        },
+        {
+          "id": "item-831527744-7",
+          "name": "Chicken Crispy Burger",
+          "description": "Курица, сыр чеддер, лук, огурец, салат айсберг, томат, соус",
+          "amount": "Вес компонентов · 410 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 410 / 70 / 30 г",
+              "29"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-7"
+        },
+        {
+          "id": "item-831527744-8",
+          "name": "Fish Burger",
+          "description": "Две рыбные котлеты, лук, салат чука, салат айсберг, соус",
+          "amount": "Вес компонентов · 350 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 350 / 70 / 30 г",
+              "29"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-8"
+        },
+        {
+          "id": "item-831527744-9",
+          "name": "Вегетарианский",
+          "description": "Сыр моцарелла, сыр чеддер, лук, шампиньоны, томат, огурец, салат айсберг, соусы",
+          "amount": "Вес компонентов · 290 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 290 / 70 / 30 г",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-9"
+        },
+        {
+          "id": "item-831527744-10",
+          "name": "Shrimp Burger",
+          "description": "Котлета, аргентинские креветки, авокадо, сыр чеддер, бекон, томат, лук, соусы",
+          "amount": "Вес компонентов · 390 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 390 / 70 / 30 г",
+              "36"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831527744-10"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "kitchen",
+      "id": "kitchen-2",
+      "name": "Горячие закуски",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-831887269-1",
+          "name": "Куриные крылья (острые или оригинальные)",
+          "description": "Куриные крылышки, соус, картофель",
+          "amount": "Вес компонентов · 300 / 70 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 300 / 70 / 30 г",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-1"
+        },
+        {
+          "id": "item-831887269-2",
+          "name": "Сырные шарики с луковыми кольцами",
+          "description": "Сырные шарики, луковые кольца, соусы",
+          "amount": "Вес компонентов · 200 / 60 г",
+          "variants": [
+            [
+              "Вес компонентов · 200 / 60 г",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-2"
+        },
+        {
+          "id": "item-831887269-3",
+          "name": "Куриные наггетсы",
+          "description": "Куриная грудка, корнишоны, соус",
+          "amount": "Вес компонентов · 250 / 30 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 250 / 30 / 30 г",
+              "24"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-3"
+        },
+        {
+          "id": "item-831887269-4",
+          "name": "Большая доска",
+          "description": "Куриные крылья и наггетсы, колбаски, сырные шарики, картофель, луковые кольца, гренки",
+          "amount": "1100 г",
+          "variants": [
+            [
+              "1100 г",
+              "89"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-4"
+        },
+        {
+          "id": "item-831887269-5",
+          "name": "Big Meat Party",
+          "description": "Куриные крылья, рёбра, картофель, соус",
+          "amount": "2000 г",
+          "variants": [
+            [
+              "2000 г",
+              "133"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-5"
+        },
+        {
+          "id": "item-831887269-6",
+          "name": "Чесночные гренки с соусом",
+          "description": "Чесночные гренки, соус",
+          "amount": "Вес компонентов · 150 / 50 г",
+          "variants": [
+            [
+              "Вес компонентов · 150 / 50 г",
+              "15"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-6"
+        },
+        {
+          "id": "item-831887269-7",
+          "name": "Тартар из тунца",
+          "description": "Тунец, авокадо, гренки, томат черри, салат, лайм, масло кунжутное",
+          "amount": "Вес компонентов · 150 / 70 / 60 / 20 г",
+          "variants": [
+            [
+              "Вес компонентов · 150 / 70 / 60 / 20 г",
+              "40"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-7"
+        },
+        {
+          "id": "item-831887269-8",
+          "name": "Тартар из говядины",
+          "description": "Говядина, гренки, горчица, каперсы, корнишоны, лук, яичный желток",
+          "amount": "320 г",
+          "variants": [
+            [
+              "320 г",
+              "38"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-8"
+        },
+        {
+          "id": "item-831887269-9",
+          "name": "Креветки гриль",
+          "description": "Креветки, томат черри, салат, лимон, соус",
+          "amount": "Вес компонентов · 180 / 60 / 40 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 180 / 60 / 40 / 30 г",
+              "47"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831887269-9"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "kitchen",
+      "id": "kitchen-3",
+      "name": "Горячие блюда",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-831902172-1",
+          "name": "Fish and Chips",
+          "description": "Рыба, картофель",
+          "amount": "500 г",
+          "variants": [
+            [
+              "500 г",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-1"
+        },
+        {
+          "id": "item-831902172-2",
+          "name": "Стейк филе-миньон",
+          "description": "Говяжья вырезка, овощи гриль, соус",
+          "amount": "Вес компонентов · 180 / 100 / 130 / 50 г",
+          "variants": [
+            [
+              "Вес компонентов · 180 / 100 / 130 / 50 г",
+              "48"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-2"
+        },
+        {
+          "id": "item-831902172-3",
+          "name": "Стейк из тунца",
+          "description": "Тунец, томат черри, салат, лимон, соус",
+          "amount": "Вес компонентов · 220 / 60 / 40 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 220 / 60 / 40 / 30 г",
+              "48"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-3"
+        },
+        {
+          "id": "item-831902172-4",
+          "name": "Запечённые свиные рёбра",
+          "description": "Свиные рёбра, лук, соус",
+          "amount": "Вес компонентов · 500 / 100 / 100 / 20 г",
+          "variants": [
+            [
+              "Вес компонентов · 500 / 100 / 100 / 20 г",
+              "35"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-4"
+        },
+        {
+          "id": "item-831902172-5",
+          "name": "Говяжьи щёки",
+          "description": "Говяжьи щёки, картофель, соус",
+          "amount": "Вес компонентов · 280 / 100 / 100 / 30 г",
+          "variants": [
+            [
+              "Вес компонентов · 280 / 100 / 100 / 30 г",
+              "35"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-5"
+        },
+        {
+          "id": "item-831902172-6",
+          "name": "Драники с говяжьими щеками и яйцом",
+          "description": "Картофель, яйцо, говяжьи щёки",
+          "amount": "400 г",
+          "variants": [
+            [
+              "400 г",
+              "29"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-6"
+        },
+        {
+          "id": "item-831902172-7",
+          "name": "Драники с шампиньонами и яйцом",
+          "description": "Картофель, шампиньоны, яйцо",
+          "amount": "380 г",
+          "variants": [
+            [
+              "380 г",
+              "27"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-831902172-7"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "breakfast",
+      "id": "breakfast-0",
+      "name": "Завтраки",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-breakfast-1",
+          "name": "Завтрак Яркальян",
+          "description": "Тигровые креветки, яйцо, ржаной хлеб, цитрусовый крем-сыр, авокадо, томатная сальса, хумус, нут, руккола и соус голландез.",
+          "amount": "330 г",
+          "variants": [
+            [
+              "330 г",
+              "38"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-1",
+          "details": "Шведский ржаной хлеб, цитрусовый крем-сыр, тигровые креветки, тартар из авокадо, томатная сальса, хумус, маринованный нут, руккола, соус голландез, яйцо."
+        },
+        {
+          "id": "item-breakfast-2",
+          "name": "Английский завтрак",
+          "description": "Куриные колбаски, яйца, хашбраун, фасоль в томатном соусе, шпинат и маринованные черри.",
+          "amount": "450 г",
+          "variants": [
+            [
+              "450 г",
+              "33"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-2",
+          "details": "Колбаски из цыплёнка, куриные яйца, шпинат, хашбраун, фасоль в томатном соусе, маринованные томаты черри."
+        },
+        {
+          "id": "item-breakfast-3",
+          "name": "Хашбраун с телячьими щёчками и грибами",
+          "description": "Телячьи щёчки, картофельный хашбраун, вешенки и эноки, сметана, говяжий демиглас, шпинат и семечки подсолнечника.",
+          "amount": "250 г",
+          "variants": [
+            [
+              "250 г",
+              "25"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-3",
+          "details": "Хашбраун: картофель, кукурузный крахмал, чеснок, соль, перец.\nСметана, жареные вешенки, говяжий соус демиглас, тушёные телячьи щёчки, свежий шпинат, эноки, семена подсолнечника."
+        },
+        {
+          "id": "item-breakfast-4",
+          "name": "Яйца бенедикт с маринованной форелью",
+          "description": "Яйца, маринованная форель, бриошь, руккола, соус голландез и зелёное масло.",
+          "amount": "240 г",
+          "variants": [
+            [
+              "240 г",
+              "34"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-4",
+          "details": "Куриные яйца, маринованная форель, бриошь, руккола, соус голландез, зелёное масло."
+        },
+        {
+          "id": "item-breakfast-5",
+          "name": "Омлет с моцареллой и лесными грибами",
+          "description": "Омлет со сливочным маслом, моцареллой, соусом из белых грибов, сморчками, шнитт-луком и зелёным маслом.",
+          "amount": "240 г",
+          "variants": [
+            [
+              "240 г",
+              "26"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-5",
+          "details": "Куриное яйцо, сливочное масло, соль / сахар, моцарелла, шнитт-лук, зелёное масло, соус из белых грибов, сморчки."
+        },
+        {
+          "id": "item-breakfast-6",
+          "name": "Скрамбл с тигровыми креветками и зелёным салатом",
+          "description": "Скрамбл из двух яиц, тигровые креветки, авокадо, зелёный горошек, салатная зелень и лаймово-кленовая заправка.",
+          "amount": "250 г",
+          "variants": [
+            [
+              "250 г",
+              "33"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-6",
+          "details": "Шпинат / руккола, авокадо, тигровые креветки, два куриных яйца, лаймово-кленовая заправка, чипсы из льна, свежая мята, зелёный горошек."
+        },
+        {
+          "id": "item-breakfast-7",
+          "name": "Зелёная гречка с авокадо и муссом из твёрдого сыра",
+          "description": "Зелёная гречка, авокадо, яйцо пашот, шпинатный соус, мусс из пармезана и шнитт-лук.",
+          "amount": "250 г",
+          "variants": [
+            [
+              "250 г",
+              "23"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-7",
+          "details": "Шпинатный соус: репчатый лук, картофель, сливки, чесночная паста, шпинат.\nОтварная зелёная гречка, яйцо пашот, мусс из пармезана, авокадо, шнитт-лук, пармезан."
+        },
+        {
+          "id": "item-breakfast-8",
+          "name": "Блинчики с говяжьим языком и белыми грибами",
+          "description": "Говяжий язык, куриный демиглас, соус из белых грибов и шампиньонов, зелёное масло и микрозелень.",
+          "amount": "265 г",
+          "variants": [
+            [
+              "265 г",
+              "23"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-8",
+          "details": "Пшеничные блинчики: пшеничная мука, молоко, яйца, соль, сахар.\nГовяжий язык, куриный демиглас, зелёное масло, микрозелень.\nГрибной соус: белые грибы, шампиньоны, сливки, плавленый сыр, соль."
+        },
+        {
+          "id": "item-breakfast-9",
+          "name": "Крепы с икрой и топлёным маслом",
+          "description": "Красная икра, эмульсия из топлёного масла, копчёная сметана и микрозелень моркови.",
+          "amount": "200 г",
+          "variants": [
+            [
+              "200 г",
+              "42"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-9",
+          "details": "Блинчики, эмульсия из топлёного масла, красная икра, копчёная сметана, микрозелень моркови."
+        },
+        {
+          "id": "item-breakfast-10",
+          "name": "Сырники с черникой и творожным муссом",
+          "description": "Творожные сырники с черничным соусом, муссом из творога, сливок и крем-сыра, микрозелень.",
+          "amount": "190 г",
+          "variants": [
+            [
+              "190 г",
+              "20"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-10",
+          "details": "Сырники: творог 9%, сахар, яйцо, манная крупа, разрыхлитель, пшеничная мука.\nЧерничный соус: черника, лимонная кислота, сахар.\nТворожный мусс: сливки, крем-сыр, творог 9%.\nМикрозелень."
+        },
+        {
+          "id": "item-breakfast-11",
+          "name": "Английский маффин с бифштексом и сыром чеддер",
+          "description": "Бифштекс, чеддер, яйцо-глазунья, шпинат, луковый мармелад и соус в пшеничном маффине.",
+          "amount": "280 г",
+          "variants": [
+            [
+              "280 г",
+              "26"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-11",
+          "details": "Маффин из пшеничного теста, бифштекс, чеддер, луковый мармелад, шпинат, яйцо.\nСоус: майонез, вустерский соус, дижонская горчица."
+        },
+        {
+          "id": "item-breakfast-12",
+          "name": "Омлет с ризотто миланезе",
+          "description": "Омлет с шафрановым ризотто на говяжьем бульоне, выдержанным сыром, сливочным маслом и куриным соусом жу.",
+          "amount": "270 г",
+          "variants": [
+            [
+              "270 г",
+              "26"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-12",
+          "details": "Два яйца, рис арборио, говяжий бульон, шафран, куриный соус жу, выдержанный сыр, сливочное масло, шнитт-лук."
+        },
+        {
+          "id": "item-breakfast-13",
+          "name": "Креп-сюзетт с апельсиновым соусом",
+          "description": "",
+          "amount": "320 г",
+          "variants": [
+            [
+              "320 г",
+              "22"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-13"
+        },
+        {
+          "id": "item-breakfast-14",
+          "name": "Кальмар со скрамблом и вешенками",
+          "description": "",
+          "amount": "180 г",
+          "variants": [
+            [
+              "180 г",
+              "29"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-breakfast-14"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "lunch",
+      "id": "lunch-0",
+      "name": "Обеды",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-lunch-1",
+          "name": "Салат из артишоков и жареного сулугуни",
+          "description": "",
+          "amount": "130 г",
+          "variants": [
+            [
+              "130 г",
+              "14"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-1"
+        },
+        {
+          "id": "item-lunch-2",
+          "name": "Паштет из печени цыпленка с джемом из цукини",
+          "description": "",
+          "amount": "125 г",
+          "variants": [
+            [
+              "125 г",
+              "11"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-2"
+        },
+        {
+          "id": "item-lunch-3",
+          "name": "Салат чука с тунцом и ореховым соусом",
+          "description": "",
+          "amount": "135 г",
+          "variants": [
+            [
+              "135 г",
+              "14"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-3"
+        },
+        {
+          "id": "item-lunch-4",
+          "name": "Сливочный крем-суп с фасолью и фишболами",
+          "description": "",
+          "amount": "260 г",
+          "variants": [
+            [
+              "260 г",
+              "12"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-4"
+        },
+        {
+          "id": "item-lunch-5",
+          "name": "Пряный суп с говядиной и овощами",
+          "description": "",
+          "amount": "250 г",
+          "variants": [
+            [
+              "250 г",
+              "11"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-5"
+        },
+        {
+          "id": "item-lunch-6",
+          "name": "Бефстроганов из вырезки с гречневой кашей",
+          "description": "",
+          "amount": "230 г",
+          "variants": [
+            [
+              "230 г",
+              "21"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-6"
+        },
+        {
+          "id": "item-lunch-7",
+          "name": "Филе цыпленка в соусе терияки с фасолью",
+          "description": "",
+          "amount": "290 г",
+          "variants": [
+            [
+              "290 г",
+              "20"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-7"
+        },
+        {
+          "id": "item-lunch-8",
+          "name": "Тельное из судака с картофельным пюре и горчичным соусом",
+          "description": "",
+          "amount": "240 г",
+          "variants": [
+            [
+              "240 г",
+              "18"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-8"
+        },
+        {
+          "id": "item-lunch-9",
+          "name": "Банановый кекс",
+          "description": "",
+          "amount": "190 г",
+          "variants": [
+            [
+              "190 г",
+              "13"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": false,
+          "productId": "item-lunch-9"
+        }
+      ],
+      "allDay": false
+    },
+    {
+      "section": "desserts",
+      "id": "kitchen-5",
+      "name": "Чизкейки",
+      "prices": "",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832431959-1",
+          "name": "Чизкейк New York",
+          "description": "",
+          "amount": "112 г",
+          "variants": [
+            [
+              "112 г",
+              "13"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-832431959-1"
+        },
+        {
+          "id": "item-832431959-2",
+          "name": "Карамельный чизкейк",
+          "description": "",
+          "amount": "114 г",
+          "variants": [
+            [
+              "114 г",
+              "13"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-832431959-2"
+        }
+      ],
+      "allDay": true
+    },
+    {
+      "section": "desserts",
+      "id": "kitchen-6",
+      "name": "Мороженое",
+      "prices": "14 р. / 100 г",
+      "notes": [],
+      "items": [
+        {
+          "id": "item-832426077-1",
+          "name": "Мороженое · Ваниль",
+          "description": "",
+          "amount": "100 г",
+          "variants": [
+            [
+              "100 г",
+              "14"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-832426077-1",
+          "shortName": "Ваниль"
+        },
+        {
+          "id": "item-832426077-2",
+          "name": "Мороженое · Шоколад",
+          "description": "",
+          "amount": "100 г",
+          "variants": [
+            [
+              "100 г",
+              "14"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-832426077-2",
+          "shortName": "Шоколад"
+        },
+        {
+          "id": "item-832426077-3",
+          "name": "Мороженое · Фисташка и кешью",
+          "description": "",
+          "amount": "100 г",
+          "variants": [
+            [
+              "100 г",
+              "14"
+            ]
+          ],
+          "oldPrice": "",
+          "allDay": true,
+          "productId": "item-832426077-3",
+          "shortName": "Фисташка и кешью"
+        }
+      ],
+      "allDay": true
+    }
+  ]
+}

@@ -37,6 +37,8 @@ public struct HomeView: View {
                 }
             }
 
+            .accessibilityHidden(isDrawerOpen)
+
             // Slide-over drawer navigation overlay
             HomeDrawer(
                 isOpen: $isDrawerOpen,
@@ -49,7 +51,7 @@ public struct HomeView: View {
             )
         }
         .task {
-            await viewModel.loadData()
+            if !viewModel.isLoading { await viewModel.loadData() }
         }
     }
 }

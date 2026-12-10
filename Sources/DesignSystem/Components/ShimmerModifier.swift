@@ -4,6 +4,7 @@ public struct ShimmerModifier: ViewModifier {
     public let active: Bool
     public let duration: Double
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: CGFloat = 0
 
     public init(active: Bool = true, duration: Double = 1.6) {
@@ -12,7 +13,7 @@ public struct ShimmerModifier: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
-        if active {
+        if active && !reduceMotion {
             content
                 .overlay(
                     GeometryReader { proxy in

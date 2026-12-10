@@ -40,17 +40,21 @@ public struct SignInView: View {
                 headerView
 
                 ScrollView {
-                    VStack(spacing: 24) {
+                    VStack(spacing: 16) {
                         // Error banner
                         if let errorMessage = viewModel.errorMessage {
                             errorBanner(errorMessage)
                         }
 
+                        SocialEntryButtons(viewModel: viewModel, onSuccess: finishSignIn)
+                        Text("Или по электронной почте")
+                            .font(.subheadline).foregroundColor(.guestMuted)
+
                         // Input fields
                         VStack(spacing: 20) {
                             YarTextField(
                                 placeholder: "example@mail.com",
-                                title: "Email",
+                                title: "Почта",
                                 text: $viewModel.email,
                                 errorMessage: emailValidationMessage,
                                 keyboardType: .emailAddress,
@@ -70,7 +74,6 @@ public struct SignInView: View {
                                 autocorrectionDisabled: true
                             )
                         }
-                        .padding(.top, 16)
                         .disabled(viewModel.isLoading)
 
                         VStack(spacing: 12) {
@@ -81,8 +84,8 @@ public struct SignInView: View {
                                     if viewModel.isResettingPassword {
                                         ProgressView().tint(.yarSecondary)
                                     }
-                                    Text(viewModel.isResettingPassword ? "ОТПРАВЛЯЕМ ПИСЬМО…" : "ЗАБЫЛИ ПАРОЛЬ?")
-                                        .font(.yarBodyXSBold)
+                                    Text(viewModel.isResettingPassword ? "Отправляем письмо…" : "Забыли пароль?")
+                                        .font(.callout.weight(.semibold))
                                 }
                                 .foregroundColor(.yarSecondary)
                                 .frame(minHeight: 44)
@@ -101,38 +104,34 @@ public struct SignInView: View {
                         }
 
                         // Action Button
-                        PrimaryButton("ВОЙТИ", isLoading: viewModel.isLoading && !viewModel.isResettingPassword) {
+                        PrimaryButton("Войти", isLoading: viewModel.isLoading && !viewModel.isResettingPassword) {
                             Task {
-                                if await viewModel.signInWithEmail() {
-                                    if let onSuccess {
-                                        onSuccess()
-                                    } else {
-                                        router.navigate(to: .main)
-                                    }
-                                }
+                                if await viewModel.signInWithEmail() { finishSignIn() }
                             }
                         }
                         .disabled(!viewModel.isSignInFormValid || viewModel.isLoading)
                         .padding(.top, 8)
 
                         // Navigate to Sign Up
-                        HStack(spacing: 6) {
-                            Text("НЕТ АККАУНТА?")
+                        VStack(spacing: 0) {
+                            Text("Нет аккаунта?")
                                 .font(.yarBodyXSRegular)
                                 .foregroundColor(.yarSubject40)
 
                             Button(action: {
+                                viewModel.resetForm()
                                 router.navigate(to: .signUp)
                             }) {
-                                Text("ЗАРЕГИСТРИРОВАТЬСЯ")
-                                    .font(.yarBodyXSBold)
+                                Text("Зарегистрироваться")
+                                    .font(.callout.weight(.semibold))
+                                    .frame(minHeight: 44)
                                     .foregroundColor(.yarSecondary)
                             }
                             .buttonStyle(.plain)
                         }
                         .padding(.top, 12)
                     }
-                    .padding(.horizontal, 24)
+                    .guestColumn()
                     .padding(.top, 16)
                     .padding(.bottom, 32)
                 }
@@ -145,38 +144,18 @@ public struct SignInView: View {
     // MARK: - Header
 
     private var headerView: some View {
-        HStack {
-            Button(action: {
-                handleBack()
-            }) {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .bold))
-                    Text("НАЗАД")
-                        .font(.yarBodySMedium)
-                }
-                .foregroundColor(.yarSubject00)
-                .padding(.vertical, 12)
-                .padding(.trailing, 16)
+        HStack(spacing: 12) {
+            Button(action: handleBack) {
+                Image(systemName: "chevron.left").font(.headline)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-
+            .accessibilityLabel("Назад")
+            Text("Вход").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Spacer()
-
-            Text("АВТОРИЗАЦИЯ")
-                .font(.yarHeadline4)
-                .foregroundColor(.yarSubject00)
-                .tracking(2.0)
-
-            Spacer()
-
-            // Balance placeholder for center alignment
-            Color.clear
-                .frame(width: 70, height: 20)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
+        .foregroundColor(.guestText)
+        .guestColumn().padding(.vertical, 8)
     }
 
     // MARK: - Error Banner
@@ -190,7 +169,6 @@ public struct SignInView: View {
             Text(message)
                 .font(.yarBodySRegular)
                 .foregroundColor(.yarSubject00)
-                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
@@ -201,8 +179,9 @@ public struct SignInView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.yarSubject40)
-                    .padding(4)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
+            .accessibilityLabel("Закрыть сообщение")
             .buttonStyle(.plain)
         }
         .padding(14)
@@ -217,7 +196,12 @@ public struct SignInView: View {
 
     // MARK: - Back Navigation
 
+    private func finishSignIn() {
+        if let onSuccess { onSuccess() } else { router.navigate(to: .main) }
+    }
+
     private func handleBack() {
+        viewModel.resetForm()
         if let onBack {
             onBack()
         } else {

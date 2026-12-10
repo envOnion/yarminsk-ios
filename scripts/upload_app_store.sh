@@ -12,6 +12,8 @@ xcodebuild -project YarMinsk.xcodeproj -scheme YarMinsk \
   -destination 'generic/platform=iOS' -configuration Release \
   -archivePath "$task_archive" -allowProvisioningUpdates archive
 
+python3 scripts/verify_release_services.py "$task_archive"
+
 xcodebuild -exportArchive -archivePath "$task_archive" \
   -exportPath "$task_export" \
   -exportOptionsPlist Configuration/AppStoreExport.plist \

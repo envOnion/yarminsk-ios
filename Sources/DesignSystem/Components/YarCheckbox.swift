@@ -35,7 +35,7 @@ public struct YarCheckbox: View {
                 // Checkbox square
                 ZStack {
                     RoundedRectangle(cornerRadius: 6)
-                        .strokeBorder(isChecked ? Color.yarSecondary : Color.yarSubject60, lineWidth: 1.5)
+                        .strokeBorder(isChecked ? Color.yarSecondary : Color.guestOutline, lineWidth: 1.5)
                         .background(
                             RoundedRectangle(cornerRadius: 6)
                                 .fill(isChecked ? Color.yarSecondary.opacity(0.18) : Color.clear)
@@ -53,9 +53,11 @@ public struct YarCheckbox: View {
 
                 label
             }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(isChecked ? "Выбрано" : "Не выбрано")
     }
 }
 

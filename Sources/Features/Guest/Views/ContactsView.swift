@@ -3,7 +3,7 @@ import WebKit
 import Network
 
 public struct ContactsView: View {
-    @Environment(\.openURL) private var openURL
+    @ScaledMetric(relativeTo: .body) private var mapHeight: CGFloat = 280
     @Environment(\.scenePhase) private var scenePhase
     @State private var mapPhase: MapLoadPhase = .idle
     @State private var mapRetryID = 0
@@ -14,64 +14,103 @@ public struct ContactsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("ЖДЁМ В ГОСТИ").font(.yarHeadline3)
-                        Text(VenueDetails.address).font(.yarBodyMRegular).textSelection(.enabled)
-                    }
+                    ContactActions()
 
                     ZStack {
                         YandexMapView(phase: $mapPhase, retryID: mapRetryID)
+                            .accessibilityHidden(mapPhase != .loaded)
                         if mapPhase == .idle || mapPhase == .loading {
                             ProgressView("Загрузка карты…")
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(Color.yarSubject90)
+                                .background(Color.guestSurface)
                                 .accessibilityIdentifier("contacts.mapLoading")
                         } else if mapPhase == .failed {
                             VStack(spacing: 16) {
-                                Text("Не удалось загрузить карту. Проверьте интернет. Адрес и телефон доступны ниже.")
-                                    .font(.yarBodyXSRegular).foregroundColor(.yarSubject40)
+                                Text("Не удалось загрузить карту. Проверьте интернет. Адрес и телефон доступны выше.")
+                                    .font(.callout).foregroundColor(.guestMuted)
                                     .multilineTextAlignment(.center)
-                                Button("Повторить загрузку") { mapRetryID += 1 }
-                                    .font(.yarBodySBold)
-                                    .accessibilityIdentifier("contacts.retryMap")
+                                Button { mapRetryID += 1 } label: {
+                                    Text("Повторить загрузку").font(.headline).frame(minHeight: 44)
+                                }
+                                .foregroundColor(.guestAccent)
+                                .accessibilityIdentifier("contacts.retryMap")
                             }
                             .padding(20)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color.yarSubject90)
+                            .background(Color.guestSurface)
                         }
                     }
-                    .frame(height: 280)
-                    .background(Color.yarSubject90).cornerRadius(20)
-                    .accessibilityLabel("Яндекс Карты: \(VenueDetails.address)")
+                    .frame(height: mapHeight)
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .guestPanel(.guestSurface, radius: 18)
 
-                    PrimaryButton("МАРШРУТ В ЯНДЕКС КАРТАХ") { openURL(VenueDetails.routeURL) }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("ХОСТЕС").font(.yarBodySBold).foregroundColor(.yarSubject40)
-                        Text("Свяжитесь с нами, чтобы забронировать столик или уточнить детали.")
-                            .font(.yarBodySRegular)
-                        Button { openURL(VenueDetails.phoneURL) } label: {
-                            Label(VenueDetails.phone, systemImage: "phone.fill")
-                                .font(.yarBodyMBold).foregroundColor(.white)
+                    // A loaded web page can still have missing tiles on an unstable connection.
+                    if mapPhase == .loaded {
+                        Button { mapRetryID += 1 } label: {
+                            Label("Обновить карту", systemImage: "arrow.clockwise")
+                                .font(.callout).frame(minHeight: 44)
                         }
-                        .padding(.top, 4)
-                        .accessibilityIdentifier("contacts.callHostess")
+                        .foregroundColor(.guestAccent)
+                        .accessibilityIdentifier("contacts.reloadMap")
                     }
-                    .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.yarSubject90).cornerRadius(20)
 
-                    PolicyLinksView(alignment: .leading)
-                    Link("Условия использования сервиса Яндекс.Карты", destination: VenueDetails.mapTermsURL)
-                        .font(.yarBodyXSRegular).foregroundColor(.yarSubject40)
+                    PolicyLinksView(alignment: .leading, font: .footnote, color: .guestMuted)
+                    Link(destination: VenueDetails.mapTermsURL) {
+                        Text("Условия использования сервиса Яндекс.Карты")
+                            .font(.footnote).foregroundColor(.guestMuted).frame(minHeight: 44)
+                    }
                 }
-                .padding(20)
+                .padding(.vertical, 20)
+                .guestColumn()
             }
-            .background(Color.yarSubject95)
-            .navigationTitle("КОНТАКТЫ")
+            .background(Color.guestBackground)
+            .navigationTitle("Контакты")
+            .navigationBarTitleDisplayMode(.inline)
             .onChange(of: scenePhase) { phase in
                 if phase == .active && mapPhase == .failed { mapRetryID += 1 }
             }
         }
+    }
+}
+
+struct ContactActions: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(VenueDetails.address).font(.title2.bold()).textSelection(.enabled)
+                .accessibilityAddTraits(.isHeader)
+            Label(VenueDetails.hours, systemImage: "clock").foregroundColor(.guestDescription)
+            Text("У блюд своё расписание. Часы подачи указаны в меню.")
+                .font(.subheadline).foregroundColor(.guestMuted)
+            Text("Хостес · " + VenueDetails.phone).font(.body.weight(.medium))
+                .textSelection(.enabled)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { actions }
+                VStack(spacing: 10) { actions }
+            }
+            .buttonStyle(.plain)
+        }
+        .foregroundColor(.guestText)
+    }
+
+    @ViewBuilder private var actions: some View {
+        Link(destination: VenueDetails.routeURL) {
+            action("Маршрут", "location.fill", .guestActive)
+        }
+        .accessibilityHint("Открывает маршрут в Яндекс Картах")
+        .accessibilityIdentifier("contacts.route")
+        Link(destination: VenueDetails.phoneURL) {
+            action("Позвонить", "phone.fill", .guestRaised)
+        }
+        .accessibilityHint(VenueDetails.phone)
+        .accessibilityIdentifier("contacts.callHostess")
+    }
+
+    private func action(_ title: String, _ icon: String, _ color: Color) -> some View {
+        Label(title, systemImage: icon).font(.headline).foregroundColor(.guestText)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 12).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .guestPanel(color, border: .guestOutline, radius: 15)
     }
 }
 
@@ -86,7 +125,7 @@ private struct YandexMapView: UIViewRepresentable {
         configuration.websiteDataStore = .nonPersistent()
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.isOpaque = false
-        view.backgroundColor = UIColor(Color.yarSubject90)
+        view.backgroundColor = UIColor(Color.guestSurface)
         view.navigationDelegate = context.coordinator
         context.coordinator.attach(view, retryID: retryID)
         return view

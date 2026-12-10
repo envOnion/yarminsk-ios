@@ -16,79 +16,37 @@ public struct EntryView: View {
     }
 
     public var body: some View {
-        ZStack {
-            // Background
-            Color.yarSubject95
-                .ignoresSafeArea()
-
-            // Subtle gradient glow
-            RadialGradient(
-                gradient: Gradient(colors: [
-                    Color.yarSecondary.opacity(0.12),
-                    Color.clear
-                ]),
-                center: .top,
-                startRadius: 40,
-                endRadius: 420
-            )
-            .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                Spacer(minLength: 40)
-
-                // Clean Logo Emblem
-                logoSection
-                    .padding(.bottom, 48)
-
-                Spacer()
-
-                // Actions Section
-                VStack(spacing: 16) {
-                    OutlineButton("ВОЙТИ", borderColor: .white) {
-                        handleSignInTap()
+        GeometryReader { viewport in
+            ScrollView {
+                VStack(spacing: 0) {
+                    GuestBrandHeader(size: viewport.size)
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 12) {
+                            Text("Моя карта").font(.title.bold()).accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
+                            Image(systemName: "qrcode")
+                                .font(.system(size: 32, weight: .medium))
+                                .frame(width: GuestLayout.trailingIcon)
+                                .foregroundStyle(Color.passSage)
+                                .accessibilityHidden(true)
+                        }
+                        Text("Войдите, чтобы показать QR-код при расчёте. Если вы у нас впервые, создайте аккаунт.")
+                            .font(.body).foregroundColor(.guestDescription)
                     }
-
-                    OutlineButton("ЗАРЕГИСТРИРОВАТЬСЯ", borderColor: .primary) {
-                        handleSignUpTap()
+                    .padding(GuestLayout.panelInset).frame(maxWidth: .infinity, alignment: .leading).yarPassSurface()
+                    VStack(spacing: 12) {
+                        PrimaryButton("Войти") { handleSignInTap() }
+                        OutlineButton("Зарегистрироваться", borderColor: .primary) { handleSignUpTap() }
                     }
+                    .padding(.top, 20)
+                    PolicyMenu()
                 }
-                .padding(.horizontal, 24)
-
-                Spacer(minLength: 24)
-
-                PolicyLinksView()
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 16)
+                .foregroundColor(.guestText)
+                .frame(minHeight: viewport.size.height, alignment: .top)
+                .guestColumn()
             }
         }
-    }
-
-    // MARK: - Logo Section
-
-    @ViewBuilder
-    private var logoSection: some View {
-        VStack(spacing: 16) {
-            if let _ = UIImage(named: "logo") {
-                Image("logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 140, height: 80)
-            } else {
-                SanitizedVectorEmblem(size: 96)
-            }
-
-            VStack(spacing: 4) {
-                Text("ЯР")
-                    .font(.yarHeadline1)
-                    .foregroundColor(.yarSubject00)
-                    .tracking(6.0)
-
-                Text("МИНСК")
-                    .font(.yarBodySMedium)
-                    .foregroundColor(.yarSubject30)
-                    .tracking(8.0)
-            }
-        }
+        .background(Color.guestBackground)
     }
 
     // MARK: - Handlers
@@ -107,74 +65,6 @@ public struct EntryView: View {
         } else {
             router.navigate(to: .signUp)
         }
-    }
-}
-
-// MARK: - Sanitized Vector Emblem
-
-/// Clean vector emblem providing an elegant emblem for the Yar brand.
-public struct SanitizedVectorEmblem: View {
-    public let size: CGFloat
-
-    public init(size: CGFloat = 80) {
-        self.size = size
-    }
-
-    public var body: some View {
-        ZStack {
-            // Background circular badge with subtle border
-            Circle()
-                .fill(
-                    LinearGradient(
-                        colors: [Color.yarSubject90, Color.yarSubject100],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: size, height: size)
-                .overlay(
-                    Circle()
-                        .stroke(
-                            LinearGradient(
-                                colors: [Color.yarSubject40.opacity(0.6), Color.yarSubject80.opacity(0.3)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1.5
-                        )
-                )
-
-            // Stylized Red Accent on top
-            VStack(spacing: 4) {
-                RubyAccentShape()
-                    .fill(Color(red: 237/255, green: 28/255, blue: 36/255))
-                    .frame(width: size * 0.14, height: size * 0.18)
-
-                // Lettermark monogram
-                Text("ЯР")
-                    .font(.oswald(.bold, size: size * 0.36))
-                    .foregroundColor(.yarSubject00)
-                    .tracking(1.0)
-            }
-        }
-    }
-}
-
-private struct RubyAccentShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let top = CGPoint(x: rect.midX, y: rect.minY)
-        let bottom = CGPoint(x: rect.midX, y: rect.maxY)
-        let left = CGPoint(x: rect.minX, y: rect.midY)
-        let right = CGPoint(x: rect.maxX, y: rect.midY)
-
-        path.move(to: top)
-        path.addQuadCurve(to: right, control: CGPoint(x: rect.maxX, y: rect.minY * 0.5 + rect.midY * 0.5))
-        path.addQuadCurve(to: bottom, control: CGPoint(x: rect.maxX * 0.9, y: rect.maxY * 0.9))
-        path.addQuadCurve(to: left, control: CGPoint(x: rect.minX * 0.9, y: rect.maxY * 0.9))
-        path.addQuadCurve(to: top, control: CGPoint(x: rect.minX, y: rect.minY * 0.5 + rect.midY * 0.5))
-        path.closeSubpath()
-        return path
     }
 }
 

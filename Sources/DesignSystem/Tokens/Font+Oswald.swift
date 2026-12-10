@@ -14,25 +14,30 @@ public extension Font {
         return .custom(weight.rawValue, size: size)
     }
 
-    // Typography styles matching Flutter AppTextTheme
+    // Display faces stay with short headings. Body roles follow the system text size.
     static let yarHeadline1 = Font.oswald(.semiBold, size: 64)
     static let yarHeadline2 = Font.oswald(.semiBold, size: 48)
-    static let yarHeadline3 = Font.oswald(.regular, size: 32)
-    static let yarHeadline4 = Font.oswald(.semiBold, size: 20)
+    static let yarHeadline3 = Font.custom(OswaldWeight.regular.rawValue, size: 32, relativeTo: .title)
+    static let yarHeadline4 = Font.custom(OswaldWeight.semiBold.rawValue, size: 20, relativeTo: .headline)
 
-    static let yarBodyLBold = Font.oswald(.bold, size: 24)
-    static let yarBodyLMedium = Font.oswald(.semiBold, size: 24)
-    static let yarBodyLRegular = Font.oswald(.regular, size: 24)
+    static let yarBodyLBold = Font.title2.bold()
+    static let yarBodyLMedium = Font.title2.weight(.medium)
+    static let yarBodyLRegular = Font.title2
 
-    static let yarBodyMBold = Font.oswald(.bold, size: 20)
-    static let yarBodyMMedium = Font.oswald(.semiBold, size: 20)
-    static let yarBodyMRegular = Font.oswald(.regular, size: 20)
+    static let yarBodyMBold = Font.title3.bold()
+    static let yarBodyMMedium = Font.title3.weight(.medium)
+    static let yarBodyMRegular = Font.title3
 
-    static let yarBodySBold = Font.oswald(.bold, size: 16)
-    static let yarBodySMedium = Font.oswald(.semiBold, size: 16)
-    static let yarBodySRegular = Font.oswald(.regular, size: 16)
+    static let yarBodySBold = Font.body.bold()
+    static let yarBodySMedium = Font.body.weight(.medium)
+    static let yarBodySRegular = Font.body
 
-    static let yarBodyXSBold = Font.oswald(.bold, size: 12)
-    static let yarBodyXSMedium = Font.oswald(.semiBold, size: 12)
-    static let yarBodyXSRegular = Font.oswald(.regular, size: 12)
+    static let yarBodyXSBold = Font.footnote.bold()
+    static let yarBodyXSMedium = Font.footnote.weight(.medium)
+    static let yarBodyXSRegular = Font.footnote
+}
+
+public extension Font {
+    static let yarGuestTitle = Font.custom(OswaldWeight.semiBold.rawValue, size: 32, relativeTo: .largeTitle)
+    static let yarSection = Font.custom(OswaldWeight.medium.rawValue, size: 23, relativeTo: .title2)
 }

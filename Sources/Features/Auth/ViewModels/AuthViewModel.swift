@@ -42,7 +42,7 @@ public final class AuthViewModel: ObservableObject {
         isAuthenticated = profile != nil
         // Remove the old UID marker; Firebase persists and validates the actual credentials.
         sessionStorage.clearToken()
-        if profile == nil { password = "" }
+        if profile == nil { resetForm() }
     }
 
     @discardableResult

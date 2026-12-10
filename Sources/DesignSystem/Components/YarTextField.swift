@@ -41,23 +41,13 @@ public struct YarTextField: View {
         return !errorMessage.isEmpty
     }
 
-    private var underlineColor: Color {
-        if hasError {
-            return .yarError
-        } else if isFocused {
-            return .yarSecondary
-        } else {
-            return .yarSubject80
-        }
-    }
-
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let title, !title.isEmpty {
-                Text(title.uppercased())
+                Text(title)
                     .font(.yarBodyXSMedium)
                     .foregroundColor(hasError ? .yarError : .yarSubject40)
-                    .tracking(0.8)
+                    .accessibilityHidden(true)
             }
 
             HStack(spacing: 8) {
@@ -70,20 +60,13 @@ public struct YarTextField: View {
                         Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(.yarSubject40)
-                            .frame(width: 32, height: 32)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(isPasswordVisible ? "Скрыть пароль" : "Показать пароль")
                 }
             }
-            .padding(.vertical, 8)
-
-            // Underline border
-            Rectangle()
-                .fill(underlineColor)
-                .frame(height: isFocused || hasError ? 2 : 1)
-                .animation(.easeInOut(duration: 0.2), value: isFocused)
-                .animation(.easeInOut(duration: 0.2), value: hasError)
+            .yarInputSurface(focused: isFocused, invalid: hasError)
 
             // Validation error message
             if let errorMessage, !errorMessage.isEmpty {
@@ -109,15 +92,16 @@ public struct YarTextField: View {
     private var inputFieldView: some View {
         ZStack(alignment: .leading) {
             if text.isEmpty {
-                Text(placeholder.uppercased())
+                Text(placeholder)
                     .font(.yarBodySRegular)
                     .foregroundColor(.yarSubject50)
-                    .tracking(0.6)
+                    .allowsHitTesting(false).accessibilityHidden(true)
             }
 
             if isSecure && !isPasswordVisible {
                 SecureField("", text: $text)
                     .focused($isFocused)
+                    .frame(minHeight: 44)
                     .font(.yarBodySRegular)
                     .foregroundColor(.yarSubject00)
                     .tint(.yarSecondary)
@@ -125,6 +109,7 @@ public struct YarTextField: View {
             } else {
                 TextField("", text: $text)
                     .focused($isFocused)
+                    .frame(minHeight: 44)
                     .font(.yarBodySRegular)
                     .foregroundColor(.yarSubject00)
                     .tint(.yarSecondary)

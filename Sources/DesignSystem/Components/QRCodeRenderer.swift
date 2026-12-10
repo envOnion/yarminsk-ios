@@ -35,13 +35,14 @@ final class QRCodeRenderer: @unchecked Sendable {
         }
     }
 
-    func image(for payload: String) -> UIImage? {
+    // Only an explicit retry can bypass a cached failure. Successful bitmaps stay shared.
+    func image(for payload: String, retryFailure: Bool = false) -> UIImage? {
         guard !payload.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               payload.utf8.count <= Self.maximumPayloadBytes else { return nil }
         lock.lock()
         defer { lock.unlock() }
         let key = payload as NSString
-        if let entry = cache.object(forKey: key) { return entry.image }
+        if let entry = cache.object(forKey: key), entry.image != nil || !retryFailure { return entry.image }
         let image = generate(payload)
         let cost = image?.cgImage.map { $0.bytesPerRow * $0.height } ?? 1
         cache.setObject(Entry(image), forKey: key, cost: cost)
